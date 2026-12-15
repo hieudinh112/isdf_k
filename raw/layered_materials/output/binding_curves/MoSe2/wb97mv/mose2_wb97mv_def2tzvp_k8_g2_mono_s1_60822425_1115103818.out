@@ -1,0 +1,3708 @@
+                  Welcome to Q-Chem
+           with Periodic Boundary Conditions
+     A Quantum Leap Into The Future Of Chemistry
+
+ A. Rettig, Xintian Feng, Meng-Fu Chen, Hieu Q. Dinh, N. M. Neal, A. Z. Ni,
+ S. Quiton, P. J. Robinson, Jinghong Zhang, Joonho Lee
+
+Contributors to earlier versions of Q-Chem not listed above:
+ Evgeny Epifanovsky, Leo Cunha, Jerome F. Gonthier, Kuan-Yu Liu
+ Input file: /n/home02/hieudinh/thc_k_layer/inputs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono_s1.in
+ Scratch folder: /n/netscratch/joonholee_lab/Lab/hieudinh/thc_k_layer/runs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono/scr_s1
+ Auxillary files located at: /n/home02/hieudinh/qcpbc/qcaux
+ Q-Chem begins on Sun Nov 15 10:38:24 2026
+
+ -------------------------------------------------------------
+ User input:
+ -------------------------------------------------------------
+ $comment
+ MoSe2 MONOLAYER alone (bare reference)
+ a = 3.288 A hexagonal, c = 25.0 A (vacuum), monolayer Se-Mo-Se thickness 3.328 A fixed.
+ Protocol of Saritas et al. arXiv:2609.05845 (rigid d scan, E_b = E_bi - 2 E_mono).
+ wB97M-V / def2-tzvp (+def2-ecp on Mo) / RI-J bigmem + THC-AO-K exchange / VV10 in stage 2 / k = [8,8,1].
+ $end
+ 
+ $lattice
+ 3
+     3.2880000000     0.0000000000     0.0000000000
+    -1.6440000000     2.8474915276     0.0000000000
+     0.0000000000     0.0000000000    25.0000000000
+ $end
+ 
+ $unitcell
+ ABSOLUTE
+ 0 1
+ Se      -0.0000000002     1.8983276852     7.6107973475
+ Mo       0.0000000000     0.0000000000     9.2750000000
+ Se      -0.0000000002     1.8983276852    10.9392026525
+ $end
+ 
+ $rem
+ jobtype             = sp
+ method              = wb97m-v          ! wB97M-V: SR 0.15 + LR 1.0 HF exchange (omega 0.3), B97M-type XC, VV10 nonlocal correlation
+ scf_guess           = autosad
+ do_pbc_vv10         false              ! STAGE 1: semilocal + exact exchange only (VV10 off), fresh guess
+ basis               = def2-tzvp
+ aux_basis           = rijk-def2-tzvp
+ ecp                 = def2-ecp         ! Mo: 28-e core; Se all-electron; ghosts (@) get basis only, no ECP/nucleus
+ input_bohr          = false
+ symmetry            = false
+ 
+ mp_mesh             = [8,8,1]
+ madelung            = true             ! ON (user rule 9-17): correct on the fixed binary (qcpbc_build_madfix); the unfixed
+                                        ! omega/main builds apply only part of the THC-RSH G=0 head in vacuum cells
+ 
+ scf_convergence     = 7
+ scf_algorithm       = diis
+ max_scf_cycles      = 200
+ print_level         2
+ df_print_level      1
+ 
+ do_rij_bigmem       true
+ do_k_df             true
+ do_trs_df           true
+ k_alg               = thc_aok          ! THC-AO-K exchange
+ thc_basis           = rijk-def2-tzvp
+ isdf_c              20
+ isdf_metric_rcond   10
+ isdf_wts_pow        0.5
+ save_isdf_points    true
+ thc_grid_type       72000590           ! 72 x 590: ghost/counterpoise THC-K needs the 590 angular order
+ sn_sr_thresh        15
+ sn_lr_thresh        15
+ ftc_omega           0.5            ! >= omega_lr (0.3) so the THC driver box covers the erf metric
+ integral_direct     true
+ bvk_cgto            true
+ 
+ grid_type_xc        2             ! 2 as in the band-gap wB97M-V decks (VV10 is grid-sensitive)
+ 
+ mem_total           200000
+ threads             32
+ 
+ thresh              14
+ sp_thresh           14
+ int2e3c_sr_thresh   14
+ pw_thresh           14
+ $end
+ 
+ -------------------------------------------------------------
+ Running PBC job
+
+ Requested Exchange Correlation Functionals: 
+  DFT Exchange:  1.00000 wb97m_v_x, omega: 0.30000
+  DFT Correlation:  1.00000 wb97m_v_c
+  Range-Separated HF Exchange:
+   Short-Range omega:  0.30000, weight:  0.15000
+   Long-Range omega:  0.30000, weight:  1.00000
+   Use THC-ao-K algorithm for HF exchange in kpoints calculation
+       Products of atomic orbitals will be fit using ISDF.
+       THC sn-potential omega (thc_omega): 0.50000
+   Madelung correction is applied to the G=0 component of HF exchange.
+ using 32 threads for computing.
+ ---------------------------------------------------------------
+      Coordinates of Atoms in Central Unit Cell (Angstroms)
+    I     Atom         X            Y            Z
+ ---------------------------------------------------------------
+    1      Se     -0.000000     1.898328     7.610797
+    2      Mo      0.000000     0.000000     9.275000
+    3      Se     -0.000000     1.898328    10.939203
+ ---------------------------------------------------------------
+ --------------------------------------------------
+              Lattice Vectors (Angstroms)
+              X            Y            Z
+ --------------------------------------------------
+   a1       3.288000     0.000000     0.000000
+   a2      -1.644000     2.847492     0.000000
+   a3       0.000000     0.000000    25.000000
+ --------------------------------------------------
+ --------------------------------------------------
+       Reciprocal Lattice Vectors (Angstroms^-1)
+              X            Y            Z
+ --------------------------------------------------
+   b1       1.910944     1.103284     0.000000
+   b2       0.000000     2.206569     0.000000
+   b3       0.000000     0.000000     0.251327
+ --------------------------------------------------
+
+ Single point calculation requested
+
+ Hamiltonian contributions:
+ List of terms in Hamiltonian: kpts_nn, kpts_kinetic, kpts_vnuc_df, kpts_vecp, kpts_thc_aok_df_rsh, kpts_xc, kpts_rij_bigmem
+
+ K-Points calculation started.
+
+ Basis set information about using solid harmonic (1) or Cartesian (0):
+  se : D(1) D(1) D(1) D(1) F(1) 
+  mo : D(1) D(1) D(1) F(1) 
+
+ Basis set information about using solid harmonic (1) or Cartesian (0):
+  se : D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) G(1) G(1) G(1) G(1) G(1) G(1) H(1) H(1) H(1) 
+  mo : D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) G(1) G(1) G(1) G(1) G(1) G(1) H(1) H(1) H(1) I(1) I(1) 
+
+ Basis set information about using solid harmonic (1) or Cartesian (0):
+  se : D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) G(1) G(1) G(1) G(1) G(1) G(1) H(1) H(1) H(1) 
+  mo : D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) D(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) F(1) G(1) G(1) G(1) G(1) G(1) G(1) H(1) H(1) H(1) I(1) I(1) 
+
+ There are 136 basis functions in the central unit cell.
+ Print atomic basis of atoms in the central unit cell:
+ -------------------------------------------------------------
+3 98 98 46
+
+ -3.77945224925154e-10  3.58731941982280e+00  1.43823225768033e+01
+  0.00000000000000e+00  0.00000000000000e+00  1.75272098059040e+01
+ -3.77945224925154e-10  3.58731941982280e+00  2.06720970350048e+01
+
+  5.31071666960000e+05
+  7.96030441170000e+04
+  1.81158442400000e+04
+  5.12789231940000e+03
+  1.66991308390000e+03
+  6.00575345270000e+02
+  2.33700212470000e+02
+  9.26724439320000e+01
+  5.71575136750000e+02
+  1.77636863750000e+02
+  2.95177670520000e+01
+  1.28243997950000e+01
+  1.98482358410000e+01
+  3.47440184860000e+00
+  1.59889108490000e+00
+  3.83334693870000e-01
+  1.40497424590000e-01
+  2.81535005660000e+03
+  6.66925582980000e+02
+  2.14342131880000e+02
+  8.02466879420000e+01
+  3.22510812880000e+01
+  1.31064325620000e+01
+  5.33661085160000e+01
+  8.18277771950000e+00
+  3.62399456720000e+00
+  1.63415914010000e+00
+  5.84183202280000e-01
+  2.39662692790000e-01
+  8.87851348030000e-02
+  1.51829102790000e+02
+  4.48399925230000e+01
+  1.63289995100000e+01
+  6.43050576120000e+00
+  2.50480251690000e+00
+  9.02711484340000e-01
+  4.76836130000000e-01
+  1.85351600000000e-01
+  4.88669050000000e-01
+  1.40000000000000e+01
+  1.25000000000000e+01
+  4.09215018030000e+00
+  9.70536025860000e-01
+  4.42176201700000e-01
+  9.29150243340000e-02
+  3.50163143890000e-02
+  8.89311179150000e+00
+  5.46891122700000e+00
+  1.35484730070000e+00
+  6.54948674610000e-01
+  3.04281974720000e-01
+  1.00000000000000e-01
+  3.30000000000000e-02
+  5.00444454970000e+00
+  1.77368233240000e+00
+  7.69505916960000e-01
+  3.15308789390000e-01
+  1.17543743900000e-01
+  6.55450000000000e-01
+  5.31071666960000e+05
+  7.96030441170000e+04
+  1.81158442400000e+04
+  5.12789231940000e+03
+  1.66991308390000e+03
+  6.00575345270000e+02
+  2.33700212470000e+02
+  9.26724439320000e+01
+  5.71575136750000e+02
+  1.77636863750000e+02
+  2.95177670520000e+01
+  1.28243997950000e+01
+  1.98482358410000e+01
+  3.47440184860000e+00
+  1.59889108490000e+00
+  3.83334693870000e-01
+  1.40497424590000e-01
+  2.81535005660000e+03
+  6.66925582980000e+02
+  2.14342131880000e+02
+  8.02466879420000e+01
+  3.22510812880000e+01
+  1.31064325620000e+01
+  5.33661085160000e+01
+  8.18277771950000e+00
+  3.62399456720000e+00
+  1.63415914010000e+00
+  5.84183202280000e-01
+  2.39662692790000e-01
+  8.87851348030000e-02
+  1.51829102790000e+02
+  4.48399925230000e+01
+  1.63289995100000e+01
+  6.43050576120000e+00
+  2.50480251690000e+00
+  9.02711484340000e-01
+  4.76836130000000e-01
+  1.85351600000000e-01
+  4.88669050000000e-01
+
+  3.25985399921873e+00
+  6.08990566300161e+00
+  1.04396191093995e+01
+  1.64951590526281e+01
+  2.32491114658395e+01
+  2.58150677999183e+01
+  1.85343467455169e+01
+  5.04585886196430e+00
+ -2.14030727985906e+00
+ -4.19709212041742e+00
+  4.97415229272860e+00
+  2.60049995469292e+00
+ -2.75251703611872e+00
+  2.16084782860682e+00
+  1.01338448976859e+00
+  3.47211169403661e-01
+  1.63554073346588e-01
+  8.00251158779460e+01
+  1.07969122058130e+02
+  1.23627564377086e+02
+  1.04362807464811e+02
+  5.27866462262212e+01
+  9.29241007900717e+00
+ -3.90276127783179e+00
+  5.67342419859989e+00
+  3.62357593695256e+00
+  7.95428572404442e-01
+  7.27991685458133e-01
+  2.39023516366785e-01
+  6.90820808913085e-02
+  1.11648300423505e+02
+  9.00889604371757e+01
+  5.23971436265295e+01
+  1.89401621619571e+01
+  3.78657520124159e+00
+  1.37600543569086e+00
+  4.50355505969808e-01
+  8.61793174294144e-02
+  2.93925878952595e-01
+ -1.07138978864277e+01
+  1.45058633451075e+01
+  2.05056606091469e+00
+  6.96897389744727e-01
+  3.86461838686821e-01
+  1.19942901624025e-01
+  5.76916442590835e-02
+  1.81694184343881e+00
+ -3.32869901850513e+00
+  1.14432439086983e+00
+  4.86204235435641e-01
+  3.22133113714160e-01
+  8.01567477339673e-02
+  2.00485289840182e-02
+ -9.89885906111890e-01
+  1.56462175673541e+00
+  7.57132476616245e-01
+  2.18372321515206e-01
+  3.88381571859728e-02
+  5.69073650581998e-01
+  3.25985399921873e+00
+  6.08990566300161e+00
+  1.04396191093995e+01
+  1.64951590526281e+01
+  2.32491114658395e+01
+  2.58150677999183e+01
+  1.85343467455169e+01
+  5.04585886196430e+00
+ -2.14030727985906e+00
+ -4.19709212041742e+00
+  4.97415229272860e+00
+  2.60049995469292e+00
+ -2.75251703611872e+00
+  2.16084782860682e+00
+  1.01338448976859e+00
+  3.47211169403661e-01
+  1.63554073346588e-01
+  8.00251158779460e+01
+  1.07969122058130e+02
+  1.23627564377086e+02
+  1.04362807464811e+02
+  5.27866462262212e+01
+  9.29241007900717e+00
+ -3.90276127783179e+00
+  5.67342419859989e+00
+  3.62357593695256e+00
+  7.95428572404442e-01
+  7.27991685458133e-01
+  2.39023516366785e-01
+  6.90820808913085e-02
+  1.11648300423505e+02
+  9.00889604371757e+01
+  5.23971436265295e+01
+  1.89401621619571e+01
+  3.78657520124159e+00
+  1.37600543569086e+00
+  4.50355505969808e-01
+  8.61793174294144e-02
+  2.93925878952595e-01
+
+0 0 0 0 1 1 1
+0 0 
+8 0
+
+0 1 1 8 1 1 1
+8 0 
+4 0
+
+0 2 2 12 1 1 1
+12 0 
+2 0
+
+0 3 3 14 1 1 1
+14 0 
+1 0
+
+0 4 4 15 1 1 1
+15 0 
+1 0
+
+0 5 5 16 1 1 1
+16 0 
+1 0
+
+0 6 6 17 1 3 3
+17 1 
+6 0
+
+0 9 9 23 1 3 3
+23 1 
+4 0
+
+0 12 12 27 1 3 3
+27 1 
+1 0
+
+0 15 15 28 1 3 3
+28 1 
+1 0
+
+0 18 18 29 1 3 3
+29 1 
+1 0
+
+0 21 21 30 1 5 6
+30 2 
+5 1
+
+0 26 26 35 1 5 6
+35 2 
+1 1
+
+0 31 31 36 1 5 6
+36 2 
+1 1
+
+0 36 36 37 1 5 6
+37 2 
+1 1
+
+0 41 41 38 1 7 10
+38 3 
+1 1
+
+1 48 48 39 1 1 1
+39 0 
+2 0
+
+1 49 49 41 1 1 1
+41 0 
+1 0
+
+1 50 50 42 1 1 1
+42 0 
+1 0
+
+1 51 51 43 1 1 1
+43 0 
+1 0
+
+1 52 52 44 1 1 1
+44 0 
+1 0
+
+1 53 53 45 1 1 1
+45 0 
+1 0
+
+1 54 54 46 1 3 3
+46 1 
+4 0
+
+1 57 57 50 1 3 3
+50 1 
+1 0
+
+1 60 60 51 1 3 3
+51 1 
+1 0
+
+1 63 63 52 1 3 3
+52 1 
+1 0
+
+1 66 66 53 1 5 6
+53 2 
+3 1
+
+1 71 71 56 1 5 6
+56 2 
+1 1
+
+1 76 76 57 1 5 6
+57 2 
+1 1
+
+1 81 81 58 1 7 10
+58 3 
+1 1
+
+2 88 88 59 1 1 1
+59 0 
+8 0
+
+2 89 89 67 1 1 1
+67 0 
+4 0
+
+2 90 90 71 1 1 1
+71 0 
+2 0
+
+2 91 91 73 1 1 1
+73 0 
+1 0
+
+2 92 92 74 1 1 1
+74 0 
+1 0
+
+2 93 93 75 1 1 1
+75 0 
+1 0
+
+2 94 94 76 1 3 3
+76 1 
+6 0
+
+2 97 97 82 1 3 3
+82 1 
+4 0
+
+2 100 100 86 1 3 3
+86 1 
+1 0
+
+2 103 103 87 1 3 3
+87 1 
+1 0
+
+2 106 106 88 1 3 3
+88 1 
+1 0
+
+2 109 109 89 1 5 6
+89 2 
+5 1
+
+2 114 114 94 1 5 6
+94 2 
+1 1
+
+2 119 119 95 1 5 6
+95 2 
+1 1
+
+2 124 124 96 1 5 6
+96 2 
+1 1
+
+2 129 129 97 1 7 10
+97 3 
+1 1
+
+ -------------------------------------------------------------
+ Allocate 1600 B from available memory: 209715200000 B
+ There are 867 image cells after screening.
+ There are 984 image cells for CGTO evaluation after screening.
+ Real-Space grid for FFT: (1,1,1)
+ There are 27 real-space grid points.
+ There are 1 batches of real-space grid points. 
+ Size of each grid batch is around 128
+
+ There are 50736 atom-centered grid points.
+
+ Monkhorst-Pack mesh is [8,8,1]
+ There are 64 k points.
+kpoints in Bohr
+-0.3792105927 -0.6568120133 0.0000000000
+-0.3792105927 -0.5108537881 0.0000000000
+-0.3792105927 -0.3648955629 0.0000000000
+-0.3792105927 -0.2189373378 0.0000000000
+-0.3792105927 -0.0729791126 0.0000000000
+-0.3792105927 0.0729791126 0.0000000000
+-0.3792105927 0.2189373378 0.0000000000
+-0.3792105927 0.3648955629 0.0000000000
+-0.2528070618 -0.5838329007 0.0000000000
+-0.2528070618 -0.4378746755 0.0000000000
+-0.2528070618 -0.2919164503 0.0000000000
+-0.2528070618 -0.1459582252 0.0000000000
+-0.2528070618 0.0000000000 0.0000000000
+-0.2528070618 0.1459582252 0.0000000000
+-0.2528070618 0.2919164503 0.0000000000
+-0.2528070618 0.4378746755 0.0000000000
+-0.1264035309 -0.5108537881 0.0000000000
+-0.1264035309 -0.3648955629 0.0000000000
+-0.1264035309 -0.2189373378 0.0000000000
+-0.1264035309 -0.0729791126 0.0000000000
+-0.1264035309 0.0729791126 0.0000000000
+-0.1264035309 0.2189373378 0.0000000000
+-0.1264035309 0.3648955629 0.0000000000
+-0.1264035309 0.5108537881 0.0000000000
+0.0000000000 -0.4378746755 0.0000000000
+0.0000000000 -0.2919164503 0.0000000000
+0.0000000000 -0.1459582252 0.0000000000
+0.0000000000 0.0000000000 0.0000000000
+0.0000000000 0.1459582252 0.0000000000
+0.0000000000 0.2919164503 0.0000000000
+0.0000000000 0.4378746755 0.0000000000
+0.0000000000 0.5838329007 0.0000000000
+0.1264035309 -0.3648955629 0.0000000000
+0.1264035309 -0.2189373378 0.0000000000
+0.1264035309 -0.0729791126 0.0000000000
+0.1264035309 0.0729791126 0.0000000000
+0.1264035309 0.2189373378 0.0000000000
+0.1264035309 0.3648955629 0.0000000000
+0.1264035309 0.5108537881 0.0000000000
+0.1264035309 0.6568120133 0.0000000000
+0.2528070618 -0.2919164503 0.0000000000
+0.2528070618 -0.1459582252 0.0000000000
+0.2528070618 0.0000000000 0.0000000000
+0.2528070618 0.1459582252 0.0000000000
+0.2528070618 0.2919164503 0.0000000000
+0.2528070618 0.4378746755 0.0000000000
+0.2528070618 0.5838329007 0.0000000000
+0.2528070618 0.7297911258 0.0000000000
+0.3792105927 -0.2189373378 0.0000000000
+0.3792105927 -0.0729791126 0.0000000000
+0.3792105927 0.0729791126 0.0000000000
+0.3792105927 0.2189373378 0.0000000000
+0.3792105927 0.3648955629 0.0000000000
+0.3792105927 0.5108537881 0.0000000000
+0.3792105927 0.6568120133 0.0000000000
+0.3792105927 0.8027702384 0.0000000000
+0.5056141235 -0.1459582252 0.0000000000
+0.5056141235 0.0000000000 0.0000000000
+0.5056141235 0.1459582252 0.0000000000
+0.5056141235 0.2919164503 0.0000000000
+0.5056141235 0.4378746755 0.0000000000
+0.5056141235 0.5838329007 0.0000000000
+0.5056141235 0.7297911258 0.0000000000
+0.5056141235 0.8757493510 0.0000000000
+ Start computing overlap matrix
+ Allocate 18939904 B from available memory: 209715198400 B
+ Time for computing overlap matrix: 1.6060000000 s
+ik: 0 Cond. number of S: 9.8187e+05
+ik: 1 Cond. number of S: 9.8187e+05
+ik: 2 Cond. number of S: 6.3956e+06
+ik: 3 Cond. number of S: 1.8555e+08
+ik: 4 Cond. number of S: 1.3795e+07
+ik: 5 Cond. number of S: 1.3795e+07
+ik: 6 Cond. number of S: 1.8555e+08
+ik: 7 Cond. number of S: 6.3956e+06
+ik: 8 Cond. number of S: 9.8187e+05
+ik: 9 Cond. number of S: 1.9432e+06
+ik: 10 Cond. number of S: 1.3795e+07
+ik: 11 Cond. number of S: 6.5477e+08
+ik: 12 Cond. number of S: 6.3905e+07
+ik: 13 Cond. number of S: 6.5477e+08
+ik: 14 Cond. number of S: 1.3795e+07
+ik: 15 Cond. number of S: 1.9432e+06
+ik: 16 Cond. number of S: 6.3956e+06
+ik: 17 Cond. number of S: 1.3795e+07
+ik: 18 Cond. number of S: 6.3905e+07
+ik: 19 Cond. number of S: 1.1190e+09
+ik: 20 Cond. number of S: 1.1190e+09
+ik: 21 Cond. number of S: 6.3905e+07
+ik: 22 Cond. number of S: 1.3795e+07
+ik: 23 Cond. number of S: 6.3956e+06
+ik: 24 Cond. number of S: 1.8555e+08
+ik: 25 Cond. number of S: 6.5477e+08
+ik: 26 Cond. number of S: 1.1190e+09
+ik: 27 Cond. number of S: 9.7021e+08
+ik: 28 Cond. number of S: 1.1190e+09
+ik: 29 Cond. number of S: 6.5477e+08
+ik: 30 Cond. number of S: 1.8555e+08
+ik: 31 Cond. number of S: 9.8671e+07
+ik: 32 Cond. number of S: 1.3795e+07
+ik: 33 Cond. number of S: 6.3905e+07
+ik: 34 Cond. number of S: 1.1190e+09
+ik: 35 Cond. number of S: 1.1190e+09
+ik: 36 Cond. number of S: 6.3905e+07
+ik: 37 Cond. number of S: 1.3795e+07
+ik: 38 Cond. number of S: 6.3956e+06
+ik: 39 Cond. number of S: 6.3956e+06
+ik: 40 Cond. number of S: 1.3795e+07
+ik: 41 Cond. number of S: 6.5477e+08
+ik: 42 Cond. number of S: 6.3905e+07
+ik: 43 Cond. number of S: 6.5477e+08
+ik: 44 Cond. number of S: 1.3795e+07
+ik: 45 Cond. number of S: 1.9432e+06
+ik: 46 Cond. number of S: 9.8187e+05
+ik: 47 Cond. number of S: 1.9432e+06
+ik: 48 Cond. number of S: 1.8555e+08
+ik: 49 Cond. number of S: 1.3795e+07
+ik: 50 Cond. number of S: 1.3795e+07
+ik: 51 Cond. number of S: 1.8555e+08
+ik: 52 Cond. number of S: 6.3956e+06
+ik: 53 Cond. number of S: 9.8187e+05
+ik: 54 Cond. number of S: 9.8187e+05
+ik: 55 Cond. number of S: 6.3956e+06
+ik: 56 Cond. number of S: 6.3956e+06
+ik: 57 Cond. number of S: 1.9432e+06
+ik: 58 Cond. number of S: 6.3956e+06
+ik: 59 Cond. number of S: 9.8671e+07
+ik: 60 Cond. number of S: 6.3956e+06
+ik: 61 Cond. number of S: 1.9432e+06
+ik: 62 Cond. number of S: 6.3956e+06
+ik: 63 Cond. number of S: 9.8671e+07
+
+Initialize compute kernels for all-electron RI-J FTC
+ ========================================================== 
+ Range separation parameter (omega)     = 0.500000000000000000
+ Threshold for shellpair screening      = 0.000000000000010000
+ Threshold for 2e2c SR integral         = 0.000000000000000001
+ Threshold for 2e3c SR integral         = 0.000000000000010000
+ Threshold for AFT G-space screening    = 0.000000000000010000
+ The exponent cutoff for C/D classification (omega2 / 2) is  = 0.000010000000000000
+ ========================================================== 
+ Process the basis set (exp_cutoff = 0.000010000000000000 ) 
+
+ ns_b1 before uncontraction = 46
+ ns_b1 after uncontraction = 46
+ ns_baux before uncontraction = 169
+ ns_baux after uncontraction = 169
+
+ nbsf total   = 136
+ nbsf compact = 136
+ nbsf diffuse = 0
+ naux total   = 787
+ naux compact = 787
+ naux diffuse = 0
+ ========================================================== 
+ Update reciprocal space grid for AFT 
+ PWs along each axis = (6, 6, 48)
+ Total number of PWs = 16393
+ No pseudopotential is requested, update FFT grid to AFT grid
+ ========================================================== 
+
+ Start initializing all-electron THC-K kernels 
+Number of basis function for THC auxiliary basis: 787
+Number of basis function for auxiliary basis: 787
+ Update reciprocal space grid for the THC sn potential
+   LR sphere Gcut = 3.6907 bohr^-1 (tau 1.00e-15, omega 0.3), |q|max = 1.0112, box ng = (5, 5, 36), inscribed radius = 4.7879 bohr^-1
+ PW for AFT (THC sn potential): (5,5,36)
+ Update reciprocal space grid for the THC DF driver
+   2e2c Gcut = 3.8237 bohr^-1 (tau 1.00e-16, omega 0.3), |q|max = 1.0112, box ng = (5, 5, 37), inscribed radius = 4.9209 bohr^-1
+ THC omega: RSH -- sn potential at the functional's omega_sr = 0.30000000000000, omega_lr = 0.30000000000000 on the dedicated sn box (sized at omega = 0.30000000000000 on the THC aux basis); metric (P|Q) and k-space 2e3c on the THC DF driver box at omega = 0.30000000000000
+ Initialize DF integral for THC-K
+ [df] shell-pair (mu<->nu) symmetry = ON (same_basis=1, gamma_centered=1)
+ TRS is applied for q and -q calculations. There are 34 irreducible q-points out of 64 total q-points.
+ Static memory requirement for 2e2c integral (P-q|Qq):        7.94766745600000 GB
+ Static memory requirement for 2e3c integral (Pq|mu0 nu n):   72.85454176000000 GB (max over ranks)
+ Static memory requirement for 2e3c integral can be reduced by changing thresh_sp!
+ Initialize atom-centered grid for THC-K
+
+ There are 95580 atom-centered grid points for THC-K.
+
+ Power of the THC grid weight is 0.50000000000000
+ Ratio of ISDF points is 20
+ ISDF Cholesky point selection is global
+ THC-metric pseudo-inverse SVD cutoff (rcond) is 1.00000000000000e-10
+ THC-AO-K M-kernel is semi-numerical (sn)
+ sn SR screening threshold = 1.00000000000000e-15
+ sn LR screening threshold = 1.00000000000000e-15
+ ISDF interpolation points will be saved to /n/netscratch/joonholee_lab/Lab/hieudinh/thc_k_layer/runs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono/scr_s1/isdf_pts.txt
+ Aufbau occupation scheme, occupation determined by eigenvalue
+ k-points (Bohr^-1):
+ == 0-th k-point nmo = 136 (-0.37921,-0.65681,0.00000) ==
+ == 1-th k-point nmo = 136 (-0.37921,-0.51085,0.00000) ==
+ == 2-th k-point nmo = 136 (-0.37921,-0.36490,0.00000) ==
+ == 3-th k-point nmo = 135 (-0.37921,-0.21894,0.00000) ==
+ == 4-th k-point nmo = 135 (-0.37921,-0.07298,0.00000) ==
+ == 5-th k-point nmo = 135 (-0.37921,0.07298,0.00000) ==
+ == 6-th k-point nmo = 135 (-0.37921,0.21894,0.00000) ==
+ == 7-th k-point nmo = 136 (-0.37921,0.36490,0.00000) ==
+ == 8-th k-point nmo = 136 (-0.25281,-0.58383,0.00000) ==
+ == 9-th k-point nmo = 136 (-0.25281,-0.43787,0.00000) ==
+ == 10-th k-point nmo = 135 (-0.25281,-0.29192,0.00000) ==
+ == 11-th k-point nmo = 135 (-0.25281,-0.14596,0.00000) ==
+ == 12-th k-point nmo = 135 (-0.25281,0.00000,0.00000) ==
+ == 13-th k-point nmo = 135 (-0.25281,0.14596,0.00000) ==
+ == 14-th k-point nmo = 135 (-0.25281,0.29192,0.00000) ==
+ == 15-th k-point nmo = 136 (-0.25281,0.43787,0.00000) ==
+ == 16-th k-point nmo = 136 (-0.12640,-0.51085,0.00000) ==
+ == 17-th k-point nmo = 135 (-0.12640,-0.36490,0.00000) ==
+ == 18-th k-point nmo = 135 (-0.12640,-0.21894,0.00000) ==
+ == 19-th k-point nmo = 135 (-0.12640,-0.07298,0.00000) ==
+ == 20-th k-point nmo = 135 (-0.12640,0.07298,0.00000) ==
+ == 21-th k-point nmo = 135 (-0.12640,0.21894,0.00000) ==
+ == 22-th k-point nmo = 135 (-0.12640,0.36490,0.00000) ==
+ == 23-th k-point nmo = 136 (-0.12640,0.51085,0.00000) ==
+ == 24-th k-point nmo = 135 (0.00000,-0.43787,0.00000) ==
+ == 25-th k-point nmo = 135 (0.00000,-0.29192,0.00000) ==
+ == 26-th k-point nmo = 135 (0.00000,-0.14596,0.00000) ==
+ == 27-th k-point nmo = 134 (0.00000,0.00000,0.00000) ==
+ == 28-th k-point nmo = 135 (0.00000,0.14596,0.00000) ==
+ == 29-th k-point nmo = 135 (0.00000,0.29192,0.00000) ==
+ == 30-th k-point nmo = 135 (0.00000,0.43787,0.00000) ==
+ == 31-th k-point nmo = 135 (0.00000,0.58383,0.00000) ==
+ == 32-th k-point nmo = 135 (0.12640,-0.36490,0.00000) ==
+ == 33-th k-point nmo = 135 (0.12640,-0.21894,0.00000) ==
+ == 34-th k-point nmo = 135 (0.12640,-0.07298,0.00000) ==
+ == 35-th k-point nmo = 135 (0.12640,0.07298,0.00000) ==
+ == 36-th k-point nmo = 135 (0.12640,0.21894,0.00000) ==
+ == 37-th k-point nmo = 135 (0.12640,0.36490,0.00000) ==
+ == 38-th k-point nmo = 136 (0.12640,0.51085,0.00000) ==
+ == 39-th k-point nmo = 136 (0.12640,0.65681,0.00000) ==
+ == 40-th k-point nmo = 135 (0.25281,-0.29192,0.00000) ==
+ == 41-th k-point nmo = 135 (0.25281,-0.14596,0.00000) ==
+ == 42-th k-point nmo = 135 (0.25281,0.00000,0.00000) ==
+ == 43-th k-point nmo = 135 (0.25281,0.14596,0.00000) ==
+ == 44-th k-point nmo = 135 (0.25281,0.29192,0.00000) ==
+ == 45-th k-point nmo = 136 (0.25281,0.43787,0.00000) ==
+ == 46-th k-point nmo = 136 (0.25281,0.58383,0.00000) ==
+ == 47-th k-point nmo = 136 (0.25281,0.72979,0.00000) ==
+ == 48-th k-point nmo = 135 (0.37921,-0.21894,0.00000) ==
+ == 49-th k-point nmo = 135 (0.37921,-0.07298,0.00000) ==
+ == 50-th k-point nmo = 135 (0.37921,0.07298,0.00000) ==
+ == 51-th k-point nmo = 135 (0.37921,0.21894,0.00000) ==
+ == 52-th k-point nmo = 136 (0.37921,0.36490,0.00000) ==
+ == 53-th k-point nmo = 136 (0.37921,0.51085,0.00000) ==
+ == 54-th k-point nmo = 136 (0.37921,0.65681,0.00000) ==
+ == 55-th k-point nmo = 136 (0.37921,0.80277,0.00000) ==
+ == 56-th k-point nmo = 136 (0.50561,-0.14596,0.00000) ==
+ == 57-th k-point nmo = 136 (0.50561,0.00000,0.00000) ==
+ == 58-th k-point nmo = 136 (0.50561,0.14596,0.00000) ==
+ == 59-th k-point nmo = 135 (0.50561,0.29192,0.00000) ==
+ == 60-th k-point nmo = 136 (0.50561,0.43787,0.00000) ==
+ == 61-th k-point nmo = 136 (0.50561,0.58383,0.00000) ==
+ == 62-th k-point nmo = 136 (0.50561,0.72979,0.00000) ==
+ == 63-th k-point nmo = 135 (0.50561,0.87575,0.00000) ==
+
+ There are 41.000000 alpha and 41.000000 beta electrons per k-point
+ Generate autoSAD guess
+Atom # 0: se, charge: 0, multiplicity: 3.000000
+Atom # 1: mo, charge: 0, multiplicity: 7.000000
+    Running SCF for isolated atom #0
+    Fragment Input file: /n/netscratch/joonholee_lab/Lab/hieudinh/thc_k_layer/runs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono/scr_s1/autosad_frgmt_0/frgmt_input.in
+    Fragment Output file: /n/netscratch/joonholee_lab/Lab/hieudinh/thc_k_layer/runs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono/scr_s1/autosad_frgmt_0/frgmt_job.out
+    Fragment job begins at Sun Nov 15 10:38:52 2026
+
+ Integrated density by DFT XC:
+   Numerical integral  =    33.999976416579
+   Relative error      =     0.0000693630 %
+Final energy components:
+ DFT Correlation            Energy =  -1.62813691125627
+ DFT Exchange               Energy = -85.09686081429609
+ Kinetic (alpha)            Energy = 1200.76512742065574
+ Kinetic (beta)             Energy = 1196.68215306723482
+ Nuclear Attraction (alpha) Energy = -2889.05463447827833
+ Nuclear Attraction (beta)  Energy = -2850.53511928755324
+ Nuclear Repulsion          Energy =   0.00000000000000
+ SEOQF                      Energy =  -0.00000000049540
+ Total Coulomb              Energy = 1027.74383264409448
+----------------------------------------------
+    SCF Energy: -2401.1236383599
+   Total fragment job time:  0.99 s.
+    Running SCF for isolated atom #1
+    Fragment Input file: /n/netscratch/joonholee_lab/Lab/hieudinh/thc_k_layer/runs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono/scr_s1/autosad_frgmt_1/frgmt_input.in
+    Fragment Output file: /n/netscratch/joonholee_lab/Lab/hieudinh/thc_k_layer/runs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono/scr_s1/autosad_frgmt_1/frgmt_job.out
+    Fragment job begins at Sun Nov 15 10:38:53 2026
+
+ Integrated density by DFT XC:
+   Numerical integral  =    13.999999999277
+   Relative error      =     0.0000000052 %
+Final energy components:
+ DFT Correlation            Energy =  -0.48317844768730
+ DFT Exchange               Energy =  -7.46875718457327
+ ECP                        Energy =   9.83428125884050
+ Kinetic (alpha)            Energy =  16.46980254186006
+ Kinetic (beta)             Energy =   7.39119093288104
+ Nuclear Attraction (alpha) Energy = -99.05806623167058
+ Nuclear Attraction (beta)  Energy = -51.13119168482393
+ Nuclear Repulsion          Energy =   0.00000000000000
+ SEOQF                      Energy =  -0.00000000000000
+ Total Coulomb              Energy =  56.32176087136662
+----------------------------------------------
+    SCF Energy: -68.1241579438
+   Total fragment job time:  0.60 s.
+
+ ------------------------------------------------------------------------
+ Allocate 57738112 B from available memory: 209696258496 B
+ Time for generating SCF guess: 1.68 s
+
+ Allocate 32352 B from available memory: 209638520384 B
+ Selected algorithms for each term:
+  kpts_kinetic -> @0x14bab7c67680
+  kpts_nn -> @0x14bab7c67800
+  kpts_rij_bigmem -> @0x14bab7c67200
+  kpts_thc_aok_df_rsh -> @0x14bab7c66c60
+  kpts_vecp -> @0x14bab7c673e0
+  kpts_vnuc_df -> @0x14bab7c671a0
+  kpts_xc -> @0x14bab7c67080
+ Time for computing kinetic matrix is 1.71 s
+Precomputing CGTOs on atom-centered grids for THC-AO-K...
+  [THC-AO-K timing] CGTO-on-grid evaluation: wall 9.125 s  cpu 173.311 s  cores 18.992  par_eff 0.594
+  [THC-AO-K timing] 2e2c integral construction: wall 0.000 s  cpu 0.000 s  cores 1.000  par_eff 0.031
+  [THC-AO-K timing] 2e3c integral construction: wall 0.000 s  cpu 0.000 s  cores 0.000  par_eff 0.000
+Using global Cholesky decomposition for ISDF point selection.
+Saved 2723 ISDF interpolation points to /n/netscratch/joonholee_lab/Lab/hieudinh/thc_k_layer/runs_mose2_coehoorn/mose2_wb97mv_def2tzvp_k8_g2_mono/scr_s1/isdf_pts.txt
+  [THC-AO-K timing] ISDF point selection: wall 193.984 s  cpu 6054.041 s  cores 31.209  par_eff 0.975
+  [THC-AO-K timing] THCvec interp-point collocation: wall 3.493 s  cpu 11.419 s  cores 3.270  par_eff 0.102
+  [AOK M] S0 Gram build     wall 12.824 s  cpu 116.167 s  cores 9.058  par_eff 0.283
+  [AOK M] S1 metric pinv    wall 95.080 s  cpu 2976.120 s  cores 31.301  par_eff 0.978
+  [SN kernel] SR screening tau = 1.00e-15
+  [AOK M] blocks 24, nisdf 2723, naux 787, n_q 34
+  [AOK M] E1 grid gather    wall 0.002 s  cpu 0.070 s  cores 30.356  par_eff 0.949
+  [AOK M] E2 potential      wall 64.438 s  cpu 1814.076 s  cores 28.152  par_eff 0.880
+  [AOK M] E2 weight fold    wall 9.643 s  cpu 11.429 s  cores 1.185  par_eff 0.037
+  [AOK M] E3 N^k build      wall 16.259 s  cpu 502.012 s  cores 30.875  par_eff 0.965
+  [AOK M] E4 FFT k-conv     wall 63.606 s  cpu 1134.289 s  cores 17.833  par_eff 0.557
+  [AOK M] E5 contraction    wall 46.370 s  cpu 1471.548 s  cores 31.735  par_eff 0.992
+  [AOK M] E6 metric + flip  wall 0.493 s  cpu 14.488 s  cores 29.365  par_eff 0.918
+  [AOK M] TOTAL accounted   wall 200.812 s  cpu 4947.912 s  cores 24.639  par_eff 0.770
+  [AOK M/pot] vq_zero 0.809  sr_bgrid 0.047  sr_pairbasis 1.690  sr_vbvk_alloc 0.407  sr_dig_setup 12.775
+  [AOK M/pot] sr_qints 31.492  sr_fold_fft 5.356  sr_g0 0.105  sr_accum 10.606
+  [AOK M/pot] lr_union 0.000  lr_phase 0.000  lr_gemm 0.000  (sr_calls 24, lr_calls 0, imgs 3513)
+  [SN kernel] (RSH erfc component), omega 0.30, nG 8833, Rcut 38.28 bohr (derived from tau), image reach 84.24 bohr, built 34 q
+  [AOK M] S2 M assembly   wall 2.746 s  cpu 87.130 s  cores 31.732  par_eff 0.992
+  [AOK M] blocks 24, nisdf 2723, naux 787, n_q 34
+  [AOK M] E1 grid gather    wall 0.003 s  cpu 0.077 s  cores 30.598  par_eff 0.956
+  [AOK M] E2 potential      wall 107.949 s  cpu 3415.778 s  cores 31.643  par_eff 0.989
+  [AOK M] E2 weight fold    wall 9.643 s  cpu 132.652 s  cores 13.756  par_eff 0.430
+  [AOK M] E3 N^k build      wall 17.730 s  cpu 524.470 s  cores 29.580  par_eff 0.924
+  [AOK M] E4 FFT k-conv     wall 63.377 s  cpu 1128.893 s  cores 17.812  par_eff 0.557
+  [AOK M] E5 contraction    wall 46.530 s  cpu 1476.256 s  cores 31.727  par_eff 0.991
+  [AOK M] E6 metric + flip  wall 0.495 s  cpu 14.562 s  cores 29.437  par_eff 0.920
+  [AOK M] TOTAL accounted   wall 245.727 s  cpu 6692.687 s  cores 27.236  par_eff 0.851
+  [AOK M/pot] vq_zero 0.803  sr_bgrid 0.000  sr_pairbasis 0.000  sr_vbvk_alloc 0.000  sr_dig_setup 0.000
+  [AOK M/pot] sr_qints 0.000  sr_fold_fft 0.000  sr_g0 0.000  sr_accum 0.000
+  [AOK M/pot] lr_union 0.123  lr_phase 4.356  lr_gemm 102.302  (sr_calls 0, lr_calls 1536, imgs 0)
+  [SN kernel] (RSH erf component), omega 0.30, nG 8833, Rcut 38.28 bohr (derived from tau), image reach 84.24 bohr, built 34 q
+  [AOK M] S2 M assembly   wall 2.724 s  cpu 86.421 s  cores 31.728  par_eff 0.992
+  [MPQ TRS] computed 34 / 64 q-points; reconstructed 30 by M(-q) = conj(M(q)).
+  [THC-AO-K timing] M-matrix build: wall 606.350 s  cpu 16119.206 s  cores 26.584  par_eff 0.831
+========== THC-AO-K memory requirement ==========
+  nk = 64, nbsf = 136, ninterp (nisdf) = 2723
+  THCvec_k [nisdf*nbsf, nk]   : 0.35 GB
+  M_PQ_q   [nisdf^2, nq]      : 7.07 GB
+  ------------------------------------------------
+  Persistent (this driver)    : 7.42 GB
+  Kept CGTOs on grid (shared) : 11.14 GB
+=================================================
+Initialization time for all-electron THC-AO-K takes 812.95 seconds (cpu 22357.98 s, 27.50 cores avg).
+ Time for computing ECP matrix is 0.81 s
+ Time for computing nuclear attraction matrix is 1.07 s
+The total number of electrons in this calculation is 5248.00000
+ Time for computing 2e2c SR integral is 0.33 s
+
+ Time for computing 2e3c SR integral is 9.28 s
+
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitianeig_sym()
+eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+ ----------------------------------------------
+ Guess energy: -4871.2710413739
+ ----------------------------------------------
+ Guess energy components:
+ DFT Correlation    Energy =  -4.41842848102865
+ DFT Exchange       Energy = -139.86222097688213
+ ECP                Energy =   9.39600637945166
+ HF Exchange        Energy = -37.94146397355487
+ Kinetic            Energy = 4821.26542056860126
+ Nuclear Attraction Energy = -16445.33973700784190
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4521.09898686043107
+ ----------------------------------------------
+  Cycle       Energy         DIIS error
+ ----------------------------------------------
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+eig_sym()
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    1   -4869.1841821262      7.21e-03  
+ Energy components after cycle 1:
+ DFT Correlation    Energy =  -4.44207927704485
+ DFT Exchange       Energy = -140.39037691370581
+ ECP                Energy =  11.28321701203258
+ HF Exchange        Energy = -37.99637187111524
+ Kinetic            Energy = 4818.31166328129984
+ Nuclear Attraction Energy = -16481.52619476998370
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4561.04556515542481
+
+warning: 
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    2   -4871.4848548950      2.48e-02  
+ Energy components after cycle 2:
+ DFT Correlation    Energy =  -4.42591429039245
+ DFT Exchange       Energy = -139.95046259019418
+ ECP                Energy =   9.89371704382277
+ HF Exchange        Energy = -37.94128668076601
+ Kinetic            Energy = 4819.99990732800507
+ Nuclear Attraction Energy = -16454.54129752339577
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4530.95008656097434
+
+warning: 
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    3   -4871.4897739910      1.11e-03  
+ Energy components after cycle 3:
+ DFT Correlation    Energy =  -4.42443928511948
+ DFT Exchange       Energy = -139.95437465438854
+ ECP                Energy =   9.85200250189536
+ HF Exchange        Energy = -37.94524867729626
+ Kinetic            Energy = 4820.35888362529113
+ Nuclear Attraction Energy = -16453.64308691049155
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.73609415215742
+
+warning: 
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym()
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    4   -4871.4898839495      1.95e-04  
+ Energy components after cycle 4:
+ DFT Correlation    Energy =  -4.42437729558192
+ DFT Exchange       Energy = -139.94696882747567
+ ECP                Energy =   9.83990884805224
+ HF Exchange        Energy = -37.94475868694192
+ Kinetic            Energy = 4820.24867098852337
+ Nuclear Attraction Energy = -16453.49191128099483
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.69915704793311
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    5   -4871.4899186201      1.54e-04  
+ Energy components after cycle 5:
+ DFT Correlation    Energy =  -4.42428187100064
+ DFT Exchange       Energy = -139.94684768910039
+ ECP                Energy =   9.83817254604807
+ HF Exchange        Energy = -37.94497107892115
+ Kinetic            Energy = 4820.25602314886237
+ Nuclear Attraction Energy = -16453.43137121038308
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.63296227744559
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    6   -4871.4899887997      1.35e-04  
+ Energy components after cycle 6:
+ DFT Correlation    Energy =  -4.42415190509835
+ DFT Exchange       Energy = -139.94758967661869
+ ECP                Energy =   9.83696575880456
+ HF Exchange        Energy = -37.94536668343311
+ Kinetic            Energy = 4820.28035843971520
+ Nuclear Attraction Energy = -16453.36984916063011
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.54924917066364
+
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    7   -4871.4899901762      9.51e-06  
+ Energy components after cycle 7:
+ DFT Correlation    Energy =  -4.42415965962157
+ DFT Exchange       Energy = -139.94802768591029
+ ECP                Energy =   9.83717571171999
+ HF Exchange        Energy = -37.94548556878352
+ Kinetic            Energy = 4820.28600337284934
+ Nuclear Attraction Energy = -16453.40449933083073
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.57860772739241
+
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+    8   -4871.4899904935      5.44e-06  
+ Energy components after cycle 8:
+ DFT Correlation    Energy =  -4.42415064859916
+ DFT Exchange       Energy = -139.94779351637604
+ ECP                Energy =   9.83714555007998
+ HF Exchange        Energy = -37.94545520985695
+ Kinetic            Energy = 4820.28138165560540
+ Nuclear Attraction Energy = -16453.38633637366365
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.56482279236752
+
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+    9   -4871.4899904605      1.72e-06  
+ Energy components after cycle 9:
+ DFT Correlation    Energy =  -4.42414928234966
+ DFT Exchange       Energy = -139.94782064834274
+ ECP                Energy =   9.83707154452193
+ HF Exchange        Energy = -37.94546738457061
+ Kinetic            Energy = 4820.28223388517199
+ Nuclear Attraction Energy = -16453.38689149676429
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.56463766489469
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+   10   -4871.4899905061      4.80e-07  
+ Energy components after cycle 10:
+ DFT Correlation    Energy =  -4.42414856758542
+ DFT Exchange       Energy = -139.94780517545661
+ ECP                Energy =   9.83705069778587
+ HF Exchange        Energy = -37.94546622652400
+ Kinetic            Energy = 4820.28201701890157
+ Nuclear Attraction Energy = -16453.38565416062920
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.56362065044959
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+   11   -4871.4899905079      1.91e-07  
+ Energy components after cycle 11:
+ DFT Correlation    Energy =  -4.42414858518754
+ DFT Exchange       Energy = -139.94781031416795
+ ECP                Energy =   9.83705767506402
+ HF Exchange        Energy = -37.94546735286025
+ Kinetic            Energy = 4820.28206305470394
+ Nuclear Attraction Energy = -16453.38591331036878
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.56383306796670
+   12   -4871.4899905079      7.93e-08  
+ Energy components after cycle 12:
+ DFT Correlation    Energy =  -4.42414858518754
+ DFT Exchange       Energy = -139.94781031416795
+ ECP                Energy =   9.83705767506402
+ HF Exchange        Energy = -37.94546735286025
+ Kinetic            Energy = 4820.28206305470394
+ Nuclear Attraction Energy = -16453.38591331036878
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.56383306796670
+   12   -4871.4899905079      7.93e-08  Convergence criterion met
+ ----------------------------------------------
+ Final energy components:
+ DFT Correlation    Energy =  -4.42414858518754
+ DFT Exchange       Energy = -139.94781031416795
+ ECP                Energy =   9.83705767506402
+ HF Exchange        Energy = -37.94546735286025
+ Kinetic            Energy = 4820.28206305470394
+ Nuclear Attraction Energy = -16453.38591331036878
+ Nuclear Repulsion  Energy = 2404.53039525693566
+ Total Coulomb      Energy = 4529.56383306796670
+ ----------------------------------------------
+ Final energy is -4871.4899905079
+
+ SCF time:   CPU 30954.43s  wall 1324.00s 
+ Total wall time for computing Kinetic: 0.07 s (13)
+ Total wall time for computing RIJ-BIGMEM: 17.79 s (13)
+ Total wall time for computing HF K (THC-DF-AO-K algorithm): 128.03 s (13)
+ Total wall time for computing ECP: 0.09 s (13)
+ Total wall time for computing Vnuc: 0.10 s (13)
+ Total wall time for computing DFT XC: 327.46 s (13)
+
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: 
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym()
+warning: 
+warning: 
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym()
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+: given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+warning: eig_sym(): given matrix is not hermitian
+
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+
+warning: eig_sym(): given matrix is not hermitian
+ ---------------------------------------------------------------------------
+                        Orbital Energies (a.u.)
+ ---------------------------------------------------------------------------
+ == 0-th k-point (-0.37921,-0.65681,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16313 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59338 -2.08974
+ -2.08972 -2.08967 -2.08967 -2.08765 -2.08763 -2.08761 -2.08758 -2.08664 -2.08656 -1.58889
+ -1.58550 -1.58347 -0.63251 -0.62844 -0.35629 -0.35399 -0.29625 -0.26689 -0.26085 -0.21765
+ -0.11736 0.10336 0.16215 0.17790 0.24573 0.29695 0.34983 0.37361 0.40862 0.44517
+ 0.48043 0.49606 0.50393 0.52479 0.53702 0.56783 0.57066 0.62865 0.63955 0.74846
+ 0.76610 0.77771 0.78619 0.81089 0.83521 0.89400 0.99453 1.01808 1.03457 1.06865
+ 1.07251 1.12817 1.14588 1.17508 1.26141 1.31267 1.33383 1.39902 1.40200 1.43445
+ 1.47901 1.48538 1.51828 1.57942 1.58141 1.63150 1.64032 1.66563 1.68914 1.69502
+ 1.72091 1.77008 1.78105 1.80610 1.84662 1.88483 1.91739 1.92040 1.93768 1.96142
+ 1.98819 2.03453 2.05062 2.07450 2.10430 2.15766 2.16461 2.23737 2.28110 2.29797
+ 2.54562 2.58804 2.61329 2.62836 2.67550 2.73752 2.76163 2.78568 2.82595 2.84844
+ 3.04846 3.16062 3.95959 3.99225 4.02688 4.05157 4.11497 4.14258 4.16072 4.20225
+ 4.20790 4.28094 7.43003 7.47669 25.47540 86.06654
+ == 1-th k-point (-0.37921,-0.51085,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16313 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59338 -2.08974
+ -2.08972 -2.08967 -2.08967 -2.08765 -2.08763 -2.08761 -2.08758 -2.08664 -2.08656 -1.58889
+ -1.58550 -1.58347 -0.63251 -0.62844 -0.35629 -0.35399 -0.29625 -0.26689 -0.26085 -0.21765
+ -0.11736 0.10336 0.16215 0.17790 0.24573 0.29696 0.34983 0.37360 0.40862 0.44517
+ 0.48043 0.49606 0.50393 0.52479 0.53702 0.56782 0.57066 0.62865 0.63955 0.74846
+ 0.76610 0.77771 0.78619 0.81089 0.83521 0.89400 0.99453 1.01808 1.03457 1.06865
+ 1.07251 1.12817 1.14588 1.17508 1.26141 1.31267 1.33383 1.39902 1.40200 1.43445
+ 1.47901 1.48538 1.51828 1.57942 1.58141 1.63150 1.64032 1.66563 1.68914 1.69502
+ 1.72091 1.77008 1.78105 1.80610 1.84662 1.88483 1.91739 1.92040 1.93768 1.96142
+ 1.98819 2.03453 2.05062 2.07450 2.10430 2.15766 2.16461 2.23737 2.28110 2.29797
+ 2.54562 2.58804 2.61329 2.62836 2.67550 2.73752 2.76163 2.78568 2.82595 2.84844
+ 3.04847 3.16061 3.95959 3.99225 4.02688 4.05157 4.11497 4.14258 4.16072 4.20225
+ 4.20790 4.28094 7.43003 7.47669 25.47540 86.06654
+ == 2-th k-point (-0.37921,-0.36490,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20445
+ -0.13590 0.12254 0.15060 0.18814 0.22305 0.28954 0.34350 0.35083 0.40780 0.42179
+ 0.43272 0.45719 0.47201 0.52482 0.54716 0.61684 0.63093 0.65472 0.69536 0.73131
+ 0.78286 0.79022 0.83235 0.86951 0.88379 0.91404 0.92791 0.93420 0.96373 1.00458
+ 1.04472 1.08720 1.11477 1.21154 1.26310 1.31193 1.35798 1.38193 1.43746 1.46951
+ 1.49473 1.50869 1.53262 1.58282 1.60419 1.64033 1.64730 1.66717 1.67554 1.72101
+ 1.74258 1.76687 1.78939 1.83327 1.84176 1.88620 1.89917 1.93559 1.96780 1.97117
+ 1.99716 2.03029 2.08263 2.09617 2.14310 2.17263 2.20400 2.22112 2.28592 2.32276
+ 2.55957 2.57841 2.61605 2.66024 2.69236 2.73623 2.73931 2.76127 2.78444 2.88751
+ 2.96956 3.11794 3.95665 4.00733 4.06429 4.12202 4.16482 4.17181 4.22776 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 3-th k-point (-0.37921,-0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76817 -5.76816 -5.76816 -5.76517 -5.76517 -2.59358 -2.08979
+ -2.08977 -2.08967 -2.08966 -2.08763 -2.08762 -2.08760 -2.08758 -2.08666 -2.08658 -1.58936
+ -1.58407 -1.58122 -0.65986 -0.64396 -0.36872 -0.32265 -0.30141 -0.24120 -0.20542 -0.16697
+ -0.15952 0.12663 0.13457 0.19113 0.22447 0.30075 0.31121 0.33187 0.36570 0.40786
+ 0.46292 0.47331 0.52763 0.54147 0.57753 0.64437 0.66227 0.70908 0.71812 0.73242
+ 0.76701 0.79833 0.81336 0.84455 0.89343 0.91602 0.95905 1.01814 1.04689 1.05607
+ 1.09204 1.10515 1.16966 1.25989 1.28835 1.36746 1.38953 1.41550 1.44314 1.45580
+ 1.49153 1.53977 1.60656 1.60833 1.62907 1.63590 1.68323 1.70862 1.74516 1.75095
+ 1.77549 1.81189 1.84272 1.85205 1.86567 1.90576 1.95684 1.96065 1.98964 1.99083
+ 2.05533 2.06486 2.06593 2.07369 2.18266 2.23297 2.24157 2.26265 2.31570 2.51274
+ 2.55917 2.57141 2.63110 2.66645 2.70921 2.71589 2.73522 2.76055 2.84923 3.05444
+ 3.09540 3.95684 4.02164 4.08704 4.16967 4.17742 4.18149 4.20927 4.29269 4.29476
+ 4.33742 7.40881 7.45770 25.37809 86.03361
+ == 4-th k-point (-0.37921,-0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58742
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30094 -0.29728 -0.25721 -0.20360 -0.18115
+ -0.15426 0.11268 0.14117 0.16141 0.22327 0.29639 0.29640 0.37265 0.41361 0.43462
+ 0.47672 0.48738 0.50715 0.53870 0.56402 0.60106 0.63044 0.63671 0.68020 0.72606
+ 0.76315 0.82272 0.82431 0.85902 0.87955 0.91478 0.98020 0.99432 1.01029 1.04844
+ 1.09480 1.11459 1.18921 1.24615 1.25167 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56851 1.58349 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82342 1.87091 1.87996 1.88779 1.91556 1.94290 1.95240 1.99313 2.00405
+ 2.02026 2.05165 2.05660 2.09440 2.13705 2.18806 2.20360 2.25337 2.31448 2.49292
+ 2.50127 2.56745 2.60452 2.65791 2.68575 2.70918 2.74168 2.75636 2.79727 3.06172
+ 3.14247 4.00356 4.05983 4.09914 4.14419 4.15459 4.19081 4.19434 4.23621 4.27993
+ 4.29818 7.43081 7.43308 25.40515 86.04251
+ == 5-th k-point (-0.37921,0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58742
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29728 -0.25721 -0.20360 -0.18115
+ -0.15426 0.11268 0.14117 0.16141 0.22327 0.29639 0.29640 0.37265 0.41361 0.43462
+ 0.47672 0.48738 0.50715 0.53869 0.56402 0.60106 0.63044 0.63671 0.68020 0.72606
+ 0.76315 0.82272 0.82431 0.85902 0.87955 0.91478 0.98020 0.99432 1.01029 1.04844
+ 1.09480 1.11459 1.18921 1.24615 1.25167 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56851 1.58349 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82342 1.87091 1.87996 1.88779 1.91557 1.94290 1.95240 1.99313 2.00405
+ 2.02026 2.05165 2.05660 2.09440 2.13705 2.18806 2.20360 2.25337 2.31448 2.49292
+ 2.50127 2.56745 2.60452 2.65791 2.68575 2.70918 2.74168 2.75636 2.79727 3.06172
+ 3.14247 4.00356 4.05983 4.09914 4.14419 4.15459 4.19081 4.19434 4.23621 4.27993
+ 4.29818 7.43081 7.43308 25.40515 86.04251
+ == 6-th k-point (-0.37921,0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59358 -2.08979
+ -2.08977 -2.08967 -2.08966 -2.08763 -2.08761 -2.08760 -2.08758 -2.08666 -2.08658 -1.58936
+ -1.58407 -1.58122 -0.65986 -0.64396 -0.36872 -0.32265 -0.30141 -0.24120 -0.20542 -0.16697
+ -0.15952 0.12662 0.13457 0.19112 0.22447 0.30076 0.31121 0.33187 0.36570 0.40786
+ 0.46291 0.47331 0.52763 0.54147 0.57753 0.64437 0.66227 0.70908 0.71812 0.73242
+ 0.76701 0.79833 0.81336 0.84455 0.89343 0.91602 0.95905 1.01814 1.04689 1.05607
+ 1.09204 1.10515 1.16966 1.25989 1.28835 1.36746 1.38953 1.41550 1.44314 1.45580
+ 1.49153 1.53977 1.60656 1.60833 1.62908 1.63590 1.68323 1.70862 1.74516 1.75095
+ 1.77549 1.81189 1.84272 1.85205 1.86567 1.90576 1.95684 1.96065 1.98964 1.99083
+ 2.05533 2.06486 2.06593 2.07369 2.18266 2.23297 2.24157 2.26265 2.31570 2.51274
+ 2.55917 2.57140 2.63110 2.66645 2.70921 2.71589 2.73522 2.76055 2.84923 3.05444
+ 3.09540 3.95684 4.02164 4.08704 4.16967 4.17742 4.18149 4.20927 4.29269 4.29476
+ 4.33742 7.40881 7.45770 25.37809 86.03361
+ == 7-th k-point (-0.37921,0.36490,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20445
+ -0.13590 0.12254 0.15059 0.18814 0.22305 0.28954 0.34350 0.35083 0.40780 0.42179
+ 0.43271 0.45719 0.47201 0.52482 0.54716 0.61684 0.63093 0.65472 0.69536 0.73131
+ 0.78286 0.79022 0.83235 0.86951 0.88379 0.91404 0.92791 0.93420 0.96373 1.00458
+ 1.04472 1.08720 1.11476 1.21154 1.26310 1.31192 1.35798 1.38193 1.43746 1.46951
+ 1.49473 1.50869 1.53262 1.58282 1.60419 1.64032 1.64730 1.66717 1.67554 1.72101
+ 1.74258 1.76687 1.78939 1.83327 1.84176 1.88620 1.89917 1.93559 1.96780 1.97117
+ 1.99716 2.03029 2.08263 2.09617 2.14310 2.17263 2.20400 2.22112 2.28592 2.32276
+ 2.55957 2.57841 2.61605 2.66024 2.69236 2.73623 2.73931 2.76128 2.78444 2.88751
+ 2.96956 3.11794 3.95665 4.00733 4.06429 4.12202 4.16482 4.17181 4.22776 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 8-th k-point (-0.25281,-0.58383,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16313 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59338 -2.08974
+ -2.08971 -2.08968 -2.08967 -2.08765 -2.08763 -2.08761 -2.08758 -2.08664 -2.08656 -1.58889
+ -1.58550 -1.58347 -0.63250 -0.62844 -0.35629 -0.35399 -0.29626 -0.26689 -0.26086 -0.21765
+ -0.11735 0.10335 0.16215 0.17789 0.24573 0.29697 0.34982 0.37361 0.40861 0.44518
+ 0.48043 0.49606 0.50393 0.52481 0.53701 0.56783 0.57067 0.62864 0.63956 0.74846
+ 0.76610 0.77770 0.78620 0.81087 0.83522 0.89398 0.99453 1.01807 1.03457 1.06864
+ 1.07252 1.12817 1.14586 1.17510 1.26142 1.31268 1.33386 1.39902 1.40200 1.43445
+ 1.47900 1.48538 1.51827 1.57941 1.58141 1.63152 1.64033 1.66563 1.68914 1.69502
+ 1.72092 1.77006 1.78105 1.80609 1.84664 1.88483 1.91739 1.92035 1.93767 1.96141
+ 1.98820 2.03457 2.05064 2.07449 2.10432 2.15766 2.16463 2.23736 2.28112 2.29797
+ 2.54564 2.58803 2.61329 2.62836 2.67552 2.73752 2.76160 2.78565 2.82594 2.84845
+ 3.04851 3.16059 3.95957 3.99224 4.02690 4.05159 4.11497 4.14258 4.16072 4.20226
+ 4.20791 4.28095 7.43003 7.47668 25.47540 86.06654
+ == 9-th k-point (-0.25281,-0.43787,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08975
+ -2.08973 -2.08968 -2.08967 -2.08764 -2.08763 -2.08760 -2.08758 -2.08665 -2.08657 -1.58881
+ -1.58399 -1.58373 -0.64485 -0.63524 -0.35587 -0.33761 -0.28474 -0.26867 -0.25225 -0.19927
+ -0.13620 0.11671 0.15362 0.16241 0.23592 0.31793 0.33719 0.35286 0.38688 0.44859
+ 0.49087 0.50135 0.50485 0.52437 0.53179 0.58056 0.58288 0.60506 0.61300 0.71277
+ 0.78046 0.78716 0.84087 0.85873 0.87640 0.90285 0.95879 0.96899 0.98008 1.03284
+ 1.03487 1.11190 1.18617 1.21695 1.24611 1.24942 1.36444 1.39348 1.42457 1.43011
+ 1.44731 1.49610 1.51061 1.55846 1.58815 1.60520 1.62463 1.67321 1.70322 1.70923
+ 1.76069 1.76940 1.77758 1.82423 1.84771 1.90053 1.90730 1.95263 1.95399 1.97791
+ 2.00544 2.05109 2.06767 2.08869 2.09135 2.12709 2.16312 2.23074 2.26119 2.31021
+ 2.51803 2.56346 2.62010 2.63971 2.68721 2.71830 2.73245 2.76416 2.77511 2.86928
+ 2.98883 3.16626 3.98681 4.01320 4.05315 4.10964 4.12257 4.15439 4.18445 4.20608
+ 4.21727 4.29473 7.45808 7.48156 25.48806 86.07121
+ == 10-th k-point (-0.25281,-0.29192,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58741
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29727 -0.25721 -0.20361 -0.18115
+ -0.15424 0.11267 0.14117 0.16142 0.22327 0.29640 0.29640 0.37266 0.41362 0.43462
+ 0.47673 0.48739 0.50714 0.53868 0.56401 0.60106 0.63044 0.63671 0.68022 0.72607
+ 0.76314 0.82272 0.82430 0.85901 0.87955 0.91476 0.98021 0.99430 1.01029 1.04847
+ 1.09480 1.11457 1.18928 1.24616 1.25168 1.34900 1.34964 1.42145 1.42592 1.48080
+ 1.51989 1.52456 1.56850 1.58348 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82341 1.87091 1.87995 1.88779 1.91556 1.94292 1.95240 1.99316 2.00402
+ 2.02026 2.05167 2.05659 2.09442 2.13705 2.18807 2.20359 2.25338 2.31448 2.49293
+ 2.50124 2.56742 2.60455 2.65791 2.68576 2.70915 2.74168 2.75637 2.79725 3.06174
+ 3.14242 4.00356 4.05983 4.09917 4.14420 4.15459 4.19081 4.19434 4.23619 4.27993
+ 4.29818 7.43081 7.43307 25.40514 86.04251
+ == 11-th k-point (-0.25281,-0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16310 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59388 -2.08979
+ -2.08978 -2.08971 -2.08971 -2.08761 -2.08760 -2.08760 -2.08757 -2.08668 -2.08661 -1.58496
+ -1.58491 -1.58009 -0.69267 -0.66108 -0.34459 -0.29469 -0.27717 -0.21538 -0.18914 -0.18326
+ -0.15899 0.12256 0.14159 0.15853 0.21047 0.26624 0.26856 0.38134 0.40754 0.42408
+ 0.48145 0.50959 0.55170 0.56556 0.58047 0.61808 0.62245 0.64032 0.64815 0.76125
+ 0.76155 0.77816 0.86892 0.88618 0.91076 0.93648 0.95374 0.99431 1.00273 1.02729
+ 1.16059 1.16488 1.21635 1.22566 1.30214 1.33875 1.38753 1.41891 1.42114 1.46984
+ 1.53715 1.56968 1.58662 1.58893 1.63421 1.64574 1.70558 1.70805 1.77152 1.77557
+ 1.82631 1.85326 1.86117 1.92802 1.93630 1.93908 1.94075 1.97640 1.98916 2.03316
+ 2.04216 2.05125 2.07025 2.12151 2.16129 2.20001 2.20328 2.21079 2.35032 2.45094
+ 2.45588 2.49954 2.57446 2.59737 2.64342 2.69919 2.71732 2.73830 2.75871 3.12661
+ 3.18579 4.01547 4.09381 4.12684 4.17168 4.17429 4.22044 4.22400 4.30538 4.30947
+ 4.38853 7.36570 7.38219 25.27561 85.99756
+ == 12-th k-point (-0.25281,0.00000,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76516 -2.59396 -2.08979
+ -2.08978 -2.08973 -2.08973 -2.08761 -2.08759 -2.08759 -2.08757 -2.08669 -2.08662 -1.58522
+ -1.58341 -1.57995 -0.70092 -0.66547 -0.34792 -0.28361 -0.25825 -0.22602 -0.20227 -0.16090
+ -0.15080 0.12243 0.14358 0.14691 0.20717 0.24989 0.25881 0.39535 0.43458 0.45034
+ 0.47165 0.49967 0.52572 0.53952 0.57461 0.57635 0.61904 0.65508 0.68526 0.71804
+ 0.82552 0.83300 0.85157 0.85165 0.87702 0.92526 0.94565 0.96111 1.01859 1.06551
+ 1.10010 1.13912 1.19484 1.22436 1.35358 1.36765 1.38348 1.48583 1.50720 1.52249
+ 1.54581 1.56262 1.58679 1.61020 1.62201 1.65655 1.66949 1.72078 1.75967 1.79666
+ 1.86836 1.87925 1.87976 1.89168 1.90357 1.95525 1.96125 1.96578 2.00813 2.02090
+ 2.02835 2.06506 2.07731 2.11737 2.13876 2.19794 2.19980 2.32215 2.37183 2.41827
+ 2.44031 2.50526 2.56694 2.57951 2.63646 2.68157 2.70004 2.75976 2.77655 3.13024
+ 3.18685 4.05208 4.10838 4.12059 4.18429 4.18456 4.24930 4.24966 4.25673 4.35716
+ 4.37660 7.34661 7.46501 25.31183 86.01072
+ == 13-th k-point (-0.25281,0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59388 -2.08979
+ -2.08978 -2.08972 -2.08971 -2.08761 -2.08760 -2.08760 -2.08757 -2.08668 -2.08661 -1.58496
+ -1.58491 -1.58009 -0.69267 -0.66108 -0.34459 -0.29469 -0.27717 -0.21538 -0.18914 -0.18325
+ -0.15899 0.12256 0.14158 0.15853 0.21047 0.26625 0.26856 0.38134 0.40754 0.42408
+ 0.48145 0.50959 0.55170 0.56556 0.58047 0.61808 0.62245 0.64032 0.64815 0.76125
+ 0.76155 0.77816 0.86892 0.88617 0.91076 0.93648 0.95374 0.99431 1.00273 1.02729
+ 1.16058 1.16488 1.21635 1.22566 1.30214 1.33875 1.38753 1.41891 1.42114 1.46984
+ 1.53715 1.56968 1.58662 1.58893 1.63421 1.64574 1.70558 1.70805 1.77152 1.77557
+ 1.82631 1.85326 1.86117 1.92802 1.93630 1.93908 1.94075 1.97640 1.98916 2.03316
+ 2.04216 2.05125 2.07025 2.12151 2.16129 2.20001 2.20328 2.21079 2.35032 2.45094
+ 2.45588 2.49954 2.57446 2.59738 2.64342 2.69919 2.71732 2.73830 2.75871 3.12661
+ 3.18579 4.01547 4.09381 4.12684 4.17168 4.17429 4.22044 4.22400 4.30538 4.30947
+ 4.38853 7.36570 7.38219 25.27561 85.99756
+ == 14-th k-point (-0.25281,0.29192,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58742
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29727 -0.25721 -0.20361 -0.18115
+ -0.15424 0.11267 0.14117 0.16142 0.22327 0.29640 0.29640 0.37266 0.41362 0.43462
+ 0.47672 0.48739 0.50714 0.53868 0.56401 0.60106 0.63044 0.63671 0.68022 0.72607
+ 0.76314 0.82272 0.82430 0.85901 0.87955 0.91476 0.98021 0.99430 1.01029 1.04847
+ 1.09480 1.11457 1.18927 1.24616 1.25168 1.34900 1.34964 1.42145 1.42592 1.48080
+ 1.51989 1.52456 1.56850 1.58348 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82341 1.87091 1.87995 1.88779 1.91556 1.94292 1.95240 1.99316 2.00402
+ 2.02026 2.05167 2.05659 2.09442 2.13705 2.18807 2.20359 2.25338 2.31448 2.49293
+ 2.50124 2.56742 2.60455 2.65791 2.68576 2.70915 2.74168 2.75637 2.79725 3.06174
+ 3.14242 4.00356 4.05983 4.09917 4.14420 4.15459 4.19081 4.19434 4.23619 4.27992
+ 4.29818 7.43081 7.43307 25.40514 86.04251
+ == 15-th k-point (-0.25281,0.43787,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08975
+ -2.08973 -2.08968 -2.08967 -2.08764 -2.08763 -2.08760 -2.08758 -2.08665 -2.08657 -1.58881
+ -1.58399 -1.58373 -0.64485 -0.63524 -0.35587 -0.33761 -0.28474 -0.26867 -0.25226 -0.19927
+ -0.13621 0.11671 0.15362 0.16241 0.23592 0.31794 0.33719 0.35286 0.38688 0.44859
+ 0.49087 0.50135 0.50485 0.52437 0.53179 0.58057 0.58288 0.60505 0.61300 0.71277
+ 0.78046 0.78716 0.84087 0.85873 0.87640 0.90285 0.95879 0.96899 0.98008 1.03284
+ 1.03487 1.11190 1.18617 1.21695 1.24611 1.24942 1.36444 1.39348 1.42457 1.43011
+ 1.44731 1.49610 1.51061 1.55846 1.58815 1.60520 1.62463 1.67321 1.70322 1.70923
+ 1.76069 1.76940 1.77758 1.82423 1.84771 1.90053 1.90730 1.95263 1.95399 1.97791
+ 2.00544 2.05109 2.06767 2.08869 2.09135 2.12709 2.16312 2.23074 2.26119 2.31021
+ 2.51803 2.56346 2.62010 2.63971 2.68721 2.71830 2.73245 2.76417 2.77511 2.86928
+ 2.98883 3.16626 3.98681 4.01320 4.05315 4.10964 4.12257 4.15439 4.18445 4.20608
+ 4.21727 4.29473 7.45808 7.48156 25.48806 86.07121
+ == 16-th k-point (-0.12640,-0.51085,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59019
+ -1.58371 -1.58266 -0.64388 -0.63541 -0.37555 -0.34088 -0.29863 -0.25927 -0.20632 -0.20445
+ -0.13590 0.12256 0.15058 0.18815 0.22305 0.28955 0.34350 0.35084 0.40781 0.42180
+ 0.43271 0.45720 0.47202 0.52482 0.54716 0.61684 0.63095 0.65474 0.69535 0.73128
+ 0.78285 0.79021 0.83233 0.86951 0.88381 0.91401 0.92792 0.93418 0.96373 1.00458
+ 1.04474 1.08720 1.11475 1.21153 1.26311 1.31193 1.35798 1.38193 1.43746 1.46954
+ 1.49472 1.50868 1.53262 1.58282 1.60417 1.64033 1.64730 1.66717 1.67554 1.72100
+ 1.74256 1.76687 1.78938 1.83327 1.84176 1.88619 1.89915 1.93556 1.96783 1.97113
+ 1.99716 2.03034 2.08260 2.09617 2.14312 2.17264 2.20402 2.22113 2.28594 2.32276
+ 2.55958 2.57843 2.61607 2.66026 2.69238 2.73622 2.73929 2.76125 2.78439 2.88752
+ 2.96955 3.11794 3.95662 4.00730 4.06431 4.12204 4.16484 4.17182 4.22777 4.24925
+ 4.25852 4.30709 7.43951 7.49168 25.44272 86.05573
+ == 17-th k-point (-0.12640,-0.36490,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58741
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29727 -0.25722 -0.20361 -0.18115
+ -0.15425 0.11267 0.14117 0.16142 0.22327 0.29640 0.29640 0.37267 0.41363 0.43461
+ 0.47671 0.48739 0.50715 0.53870 0.56402 0.60106 0.63044 0.63670 0.68021 0.72605
+ 0.76314 0.82272 0.82430 0.85900 0.87955 0.91478 0.98019 0.99432 1.01028 1.04847
+ 1.09480 1.11458 1.18926 1.24617 1.25168 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56848 1.58348 1.61925 1.65365 1.65626 1.69936 1.70351 1.75830
+ 1.79766 1.82342 1.87090 1.87997 1.88779 1.91557 1.94291 1.95235 1.99317 2.00407
+ 2.02028 2.05168 2.05656 2.09439 2.13706 2.18808 2.20360 2.25339 2.31446 2.49294
+ 2.50124 2.56742 2.60454 2.65792 2.68576 2.70915 2.74169 2.75635 2.79725 3.06171
+ 3.14242 4.00355 4.05981 4.09918 4.14420 4.15460 4.19081 4.19435 4.23620 4.27993
+ 4.29820 7.43080 7.43307 25.40514 86.04251
+ == 18-th k-point (-0.12640,-0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16309 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76516 -2.59396 -2.08979
+ -2.08978 -2.08973 -2.08973 -2.08761 -2.08759 -2.08759 -2.08757 -2.08669 -2.08662 -1.58522
+ -1.58341 -1.57995 -0.70092 -0.66547 -0.34792 -0.28362 -0.25825 -0.22602 -0.20227 -0.16091
+ -0.15080 0.12242 0.14359 0.14692 0.20716 0.24989 0.25881 0.39535 0.43460 0.45035
+ 0.47166 0.49968 0.52572 0.53952 0.57460 0.57635 0.61905 0.65507 0.68525 0.71803
+ 0.82552 0.83300 0.85158 0.85165 0.87702 0.92523 0.94564 0.96111 1.01865 1.06551
+ 1.10010 1.13911 1.19484 1.22436 1.35358 1.36765 1.38348 1.48585 1.50718 1.52248
+ 1.54582 1.56261 1.58680 1.61019 1.62200 1.65656 1.66950 1.72080 1.75966 1.79663
+ 1.86834 1.87925 1.87975 1.89170 1.90358 1.95527 1.96126 1.96578 2.00814 2.02090
+ 2.02835 2.06508 2.07731 2.11738 2.13874 2.19795 2.19981 2.32219 2.37178 2.41825
+ 2.44027 2.50528 2.56697 2.57954 2.63646 2.68157 2.70001 2.75971 2.77660 3.13024
+ 3.18679 4.05206 4.10840 4.12059 4.18430 4.18456 4.24930 4.24966 4.25671 4.35717
+ 4.37661 7.34660 7.46501 25.31182 86.01072
+ == 19-th k-point (-0.12640,-0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16310 -52.16310 -52.16310 -52.16309 -52.16225 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76516 -5.76516 -2.59417 -2.08979
+ -2.08978 -2.08977 -2.08976 -2.08760 -2.08759 -2.08757 -2.08756 -2.08671 -2.08664 -1.58580
+ -1.58040 -1.57897 -0.71899 -0.67526 -0.36846 -0.25235 -0.23475 -0.21791 -0.18333 -0.16320
+ -0.13864 0.14883 0.15223 0.16924 0.18576 0.22668 0.23953 0.34567 0.43732 0.44848
+ 0.48425 0.49516 0.52791 0.55279 0.55653 0.58557 0.64505 0.68654 0.69218 0.73930
+ 0.80219 0.81486 0.85403 0.88133 0.91956 0.94230 0.94546 0.95869 0.96742 1.04688
+ 1.17582 1.18184 1.19158 1.20735 1.35971 1.44878 1.49545 1.49684 1.51593 1.53697
+ 1.54581 1.55230 1.61905 1.66454 1.67289 1.69538 1.69984 1.73324 1.79871 1.81269
+ 1.82685 1.84838 1.86831 1.92180 1.92561 1.93931 1.95180 1.98775 2.01830 2.02610
+ 2.03624 2.09406 2.11121 2.15599 2.16138 2.16853 2.20050 2.31682 2.39511 2.39726
+ 2.40604 2.45446 2.46830 2.58069 2.58307 2.63158 2.64824 2.81218 2.81745 3.15876
+ 3.22004 4.07049 4.13104 4.19650 4.20008 4.20861 4.27282 4.30218 4.31027 4.35959
+ 4.44130 7.28041 7.54792 25.19063 85.96746
+ == 20-th k-point (-0.12640,0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16310 -52.16310 -52.16310 -52.16309 -52.16225 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76516 -5.76516 -2.59417 -2.08979
+ -2.08978 -2.08977 -2.08976 -2.08760 -2.08759 -2.08757 -2.08756 -2.08671 -2.08664 -1.58580
+ -1.58040 -1.57897 -0.71899 -0.67526 -0.36846 -0.25235 -0.23475 -0.21792 -0.18333 -0.16320
+ -0.13864 0.14883 0.15223 0.16924 0.18576 0.22668 0.23953 0.34567 0.43732 0.44848
+ 0.48425 0.49516 0.52791 0.55279 0.55653 0.58557 0.64505 0.68654 0.69218 0.73930
+ 0.80219 0.81486 0.85403 0.88133 0.91956 0.94230 0.94546 0.95869 0.96742 1.04688
+ 1.17582 1.18184 1.19158 1.20735 1.35971 1.44878 1.49545 1.49684 1.51593 1.53697
+ 1.54581 1.55230 1.61905 1.66454 1.67289 1.69538 1.69984 1.73324 1.79871 1.81269
+ 1.82685 1.84838 1.86831 1.92180 1.92561 1.93931 1.95180 1.98775 2.01830 2.02610
+ 2.03624 2.09406 2.11121 2.15599 2.16138 2.16853 2.20050 2.31682 2.39511 2.39726
+ 2.40604 2.45446 2.46830 2.58069 2.58307 2.63159 2.64824 2.81218 2.81745 3.15876
+ 3.22004 4.07049 4.13104 4.19650 4.20008 4.20861 4.27282 4.30218 4.31027 4.35959
+ 4.44130 7.28041 7.54792 25.19063 85.96746
+ == 21-th k-point (-0.12640,0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16309 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76516 -2.59396 -2.08979
+ -2.08978 -2.08973 -2.08973 -2.08761 -2.08759 -2.08759 -2.08757 -2.08669 -2.08662 -1.58522
+ -1.58341 -1.57995 -0.70092 -0.66547 -0.34792 -0.28362 -0.25825 -0.22602 -0.20227 -0.16090
+ -0.15080 0.12242 0.14359 0.14692 0.20716 0.24989 0.25881 0.39535 0.43460 0.45035
+ 0.47166 0.49968 0.52572 0.53952 0.57460 0.57635 0.61905 0.65507 0.68525 0.71803
+ 0.82552 0.83300 0.85158 0.85165 0.87702 0.92523 0.94564 0.96111 1.01865 1.06551
+ 1.10010 1.13911 1.19484 1.22436 1.35358 1.36765 1.38348 1.48585 1.50718 1.52248
+ 1.54582 1.56261 1.58680 1.61019 1.62200 1.65656 1.66950 1.72080 1.75966 1.79663
+ 1.86834 1.87925 1.87975 1.89170 1.90358 1.95527 1.96126 1.96578 2.00814 2.02090
+ 2.02835 2.06508 2.07731 2.11738 2.13874 2.19795 2.19981 2.32219 2.37178 2.41825
+ 2.44027 2.50528 2.56697 2.57954 2.63646 2.68157 2.70001 2.75971 2.77660 3.13025
+ 3.18679 4.05206 4.10840 4.12059 4.18430 4.18456 4.24930 4.24966 4.25671 4.35717
+ 4.37661 7.34660 7.46501 25.31182 86.01072
+ == 22-th k-point (-0.12640,0.36490,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58741
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30094 -0.29727 -0.25722 -0.20361 -0.18115
+ -0.15425 0.11268 0.14117 0.16142 0.22327 0.29640 0.29640 0.37267 0.41363 0.43461
+ 0.47672 0.48739 0.50715 0.53870 0.56402 0.60106 0.63044 0.63670 0.68021 0.72605
+ 0.76314 0.82272 0.82430 0.85900 0.87955 0.91478 0.98019 0.99432 1.01028 1.04847
+ 1.09480 1.11458 1.18926 1.24617 1.25168 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56848 1.58348 1.61925 1.65365 1.65626 1.69936 1.70351 1.75830
+ 1.79766 1.82342 1.87090 1.87997 1.88779 1.91557 1.94291 1.95235 1.99317 2.00407
+ 2.02028 2.05168 2.05656 2.09439 2.13706 2.18808 2.20361 2.25339 2.31446 2.49294
+ 2.50125 2.56742 2.60454 2.65792 2.68576 2.70915 2.74169 2.75635 2.79726 3.06171
+ 3.14243 4.00355 4.05981 4.09918 4.14420 4.15460 4.19081 4.19436 4.23620 4.27993
+ 4.29820 7.43080 7.43307 25.40514 86.04251
+ == 23-th k-point (-0.12640,0.51085,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59019
+ -1.58371 -1.58265 -0.64388 -0.63541 -0.37555 -0.34088 -0.29863 -0.25927 -0.20632 -0.20445
+ -0.13590 0.12256 0.15058 0.18815 0.22305 0.28955 0.34350 0.35084 0.40781 0.42180
+ 0.43271 0.45720 0.47202 0.52482 0.54716 0.61684 0.63095 0.65474 0.69535 0.73128
+ 0.78285 0.79021 0.83233 0.86951 0.88381 0.91401 0.92792 0.93418 0.96373 1.00458
+ 1.04474 1.08720 1.11475 1.21153 1.26311 1.31193 1.35798 1.38193 1.43746 1.46954
+ 1.49472 1.50868 1.53262 1.58282 1.60417 1.64033 1.64730 1.66717 1.67554 1.72100
+ 1.74256 1.76687 1.78938 1.83327 1.84176 1.88619 1.89915 1.93556 1.96783 1.97113
+ 1.99716 2.03034 2.08260 2.09617 2.14312 2.17264 2.20402 2.22113 2.28594 2.32276
+ 2.55958 2.57843 2.61607 2.66026 2.69238 2.73622 2.73929 2.76125 2.78439 2.88752
+ 2.96955 3.11794 3.95662 4.00730 4.06431 4.12204 4.16484 4.17182 4.22777 4.24925
+ 4.25852 4.30709 7.43951 7.49168 25.44272 86.05573
+ == 24-th k-point (0.00000,-0.43787,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76817 -5.76816 -5.76816 -5.76517 -5.76517 -2.59358 -2.08979
+ -2.08977 -2.08967 -2.08966 -2.08763 -2.08761 -2.08760 -2.08758 -2.08666 -2.08658 -1.58936
+ -1.58407 -1.58122 -0.65986 -0.64396 -0.36872 -0.32265 -0.30141 -0.24121 -0.20542 -0.16697
+ -0.15953 0.12665 0.13455 0.19113 0.22447 0.30075 0.31122 0.33189 0.36572 0.40787
+ 0.46292 0.47331 0.52765 0.54147 0.57753 0.64438 0.66227 0.70907 0.71809 0.73242
+ 0.76700 0.79832 0.81337 0.84456 0.89340 0.91602 0.95904 1.01815 1.04691 1.05607
+ 1.09205 1.10513 1.16968 1.25990 1.28835 1.36746 1.38954 1.41551 1.44315 1.45580
+ 1.49153 1.53977 1.60653 1.60832 1.62906 1.63591 1.68324 1.70864 1.74514 1.75097
+ 1.77547 1.81188 1.84272 1.85205 1.86564 1.90575 1.95687 1.96065 1.98961 1.99083
+ 2.05539 2.06481 2.06597 2.07368 2.18268 2.23300 2.24160 2.26268 2.31567 2.51278
+ 2.55917 2.57143 2.63108 2.66647 2.70921 2.71590 2.73522 2.76050 2.84924 3.05438
+ 3.09540 3.95682 4.02161 4.08705 4.16969 4.17744 4.18153 4.20927 4.29272 4.29478
+ 4.33743 7.40881 7.45770 25.37809 86.03361
+ == 25-th k-point (0.00000,-0.29192,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59388 -2.08979
+ -2.08978 -2.08972 -2.08971 -2.08761 -2.08760 -2.08760 -2.08757 -2.08668 -2.08661 -1.58496
+ -1.58491 -1.58009 -0.69267 -0.66108 -0.34459 -0.29470 -0.27717 -0.21539 -0.18914 -0.18326
+ -0.15899 0.12255 0.14160 0.15853 0.21047 0.26625 0.26856 0.38135 0.40756 0.42410
+ 0.48145 0.50960 0.55172 0.56556 0.58048 0.61808 0.62244 0.64032 0.64812 0.76123
+ 0.76155 0.77814 0.86891 0.88618 0.91076 0.93647 0.95372 0.99432 1.00273 1.02732
+ 1.16059 1.16487 1.21636 1.22566 1.30213 1.33874 1.38753 1.41892 1.42116 1.46984
+ 1.53715 1.56968 1.58659 1.58893 1.63419 1.64574 1.70561 1.70805 1.77152 1.77554
+ 1.82630 1.85325 1.86116 1.92801 1.93631 1.93907 1.94078 1.97643 1.98915 2.03319
+ 2.04219 2.05125 2.07022 2.12147 2.16130 2.20004 2.20327 2.21084 2.35030 2.45097
+ 2.45585 2.49953 2.57448 2.59737 2.64341 2.69920 2.71729 2.73829 2.75876 3.12654
+ 3.18580 4.01546 4.09380 4.12685 4.17169 4.17431 4.22044 4.22397 4.30541 4.30949
+ 4.38855 7.36570 7.38218 25.27561 85.99756
+ == 26-th k-point (0.00000,-0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16310 -52.16310 -52.16310 -52.16310 -52.16225 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76516 -5.76516 -2.59417 -2.08979
+ -2.08978 -2.08977 -2.08977 -2.08760 -2.08759 -2.08757 -2.08756 -2.08671 -2.08664 -1.58580
+ -1.58040 -1.57898 -0.71899 -0.67526 -0.36846 -0.25236 -0.23474 -0.21790 -0.18334 -0.16320
+ -0.13864 0.14882 0.15224 0.16925 0.18576 0.22668 0.23953 0.34567 0.43732 0.44848
+ 0.48427 0.49517 0.52789 0.55279 0.55654 0.58556 0.64505 0.68655 0.69215 0.73931
+ 0.80219 0.81485 0.85402 0.88132 0.91958 0.94235 0.94542 0.95869 0.96742 1.04686
+ 1.17584 1.18184 1.19156 1.20736 1.35970 1.44877 1.49544 1.49684 1.51596 1.53697
+ 1.54578 1.55231 1.61905 1.66455 1.67290 1.69536 1.69984 1.73325 1.79868 1.81268
+ 1.82683 1.84838 1.86831 1.92179 1.92563 1.93932 1.95182 1.98775 2.01830 2.02608
+ 2.03625 2.09404 2.11122 2.15601 2.16138 2.16847 2.20057 2.31681 2.39511 2.39729
+ 2.40605 2.45445 2.46830 2.58070 2.58307 2.63161 2.64823 2.81227 2.81739 3.15871
+ 3.22005 4.07049 4.13102 4.19649 4.20009 4.20862 4.27279 4.30220 4.31027 4.35961
+ 4.44132 7.28041 7.54792 25.19062 85.96746
+ == 27-th k-point (0.00000,0.00000,0.00000) occupation: 41==
+ -454.38509 -454.38509 -58.23618 -58.23617 -52.16310 -52.16310 -52.16310 -52.16310 -52.16225 -52.16224
+ -7.86823 -7.86821 -5.76816 -5.76816 -5.76816 -5.76816 -5.76516 -5.76516 -2.59429 -2.08979
+ -2.08979 -2.08979 -2.08978 -2.08759 -2.08759 -2.08756 -2.08756 -2.08672 -2.08665 -1.58611
+ -1.57852 -1.57851 -0.72866 -0.68051 -0.38140 -0.22920 -0.22919 -0.21160 -0.16694 -0.16694
+ -0.13500 0.17078 0.17079 0.18500 0.18502 0.23548 0.27106 0.34022 0.40745 0.49442
+ 0.49444 0.51117 0.52722 0.57703 0.57704 0.72742 0.72743 0.73417 0.73417 0.73550
+ 0.77088 0.81771 0.89714 0.90497 0.90505 0.99876 1.00115 1.00118 1.01150 1.01150
+ 1.16558 1.16559 1.22782 1.22784 1.37303 1.42071 1.52988 1.53154 1.53160 1.56983
+ 1.60106 1.60107 1.61020 1.71476 1.71477 1.75514 1.77948 1.77951 1.77972 1.83772
+ 1.84230 1.84490 1.87340 1.87340 1.91724 1.91724 2.01781 2.05247 2.05247 2.07477
+ 2.07488 2.11875 2.13770 2.13771 2.17979 2.17986 2.23519 2.36835 2.37693 2.37696
+ 2.42613 2.42617 2.50619 2.57551 2.60969 2.60971 2.83783 2.83797 3.22766 3.22767
+ 4.05085 4.21851 4.21853 4.22662 4.23327 4.23330 4.41355 4.41359 4.47028 4.47033
+ 6.82974 7.19512 24.78309 85.82707
+ == 28-th k-point (0.00000,0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16310 -52.16310 -52.16310 -52.16310 -52.16225 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76516 -5.76516 -2.59417 -2.08979
+ -2.08978 -2.08977 -2.08977 -2.08760 -2.08759 -2.08757 -2.08756 -2.08671 -2.08664 -1.58580
+ -1.58040 -1.57898 -0.71899 -0.67526 -0.36846 -0.25236 -0.23474 -0.21790 -0.18334 -0.16320
+ -0.13864 0.14882 0.15224 0.16925 0.18576 0.22668 0.23953 0.34567 0.43732 0.44848
+ 0.48427 0.49517 0.52789 0.55279 0.55654 0.58556 0.64505 0.68655 0.69215 0.73931
+ 0.80219 0.81485 0.85402 0.88132 0.91958 0.94235 0.94542 0.95869 0.96742 1.04686
+ 1.17584 1.18184 1.19156 1.20736 1.35970 1.44877 1.49544 1.49684 1.51596 1.53697
+ 1.54578 1.55231 1.61905 1.66455 1.67290 1.69536 1.69984 1.73325 1.79868 1.81268
+ 1.82683 1.84838 1.86831 1.92179 1.92563 1.93932 1.95182 1.98775 2.01830 2.02608
+ 2.03625 2.09404 2.11122 2.15601 2.16138 2.16847 2.20057 2.31681 2.39511 2.39729
+ 2.40605 2.45445 2.46830 2.58070 2.58307 2.63161 2.64823 2.81227 2.81739 3.15871
+ 3.22005 4.07049 4.13102 4.19649 4.20009 4.20862 4.27279 4.30220 4.31027 4.35961
+ 4.44132 7.28041 7.54792 25.19062 85.96746
+ == 29-th k-point (0.00000,0.29192,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59388 -2.08979
+ -2.08978 -2.08972 -2.08971 -2.08761 -2.08760 -2.08760 -2.08757 -2.08668 -2.08661 -1.58496
+ -1.58491 -1.58009 -0.69267 -0.66108 -0.34459 -0.29470 -0.27717 -0.21539 -0.18914 -0.18326
+ -0.15899 0.12255 0.14160 0.15853 0.21047 0.26625 0.26856 0.38135 0.40756 0.42410
+ 0.48145 0.50960 0.55172 0.56556 0.58048 0.61808 0.62244 0.64032 0.64812 0.76123
+ 0.76155 0.77814 0.86891 0.88618 0.91076 0.93647 0.95372 0.99432 1.00273 1.02732
+ 1.16059 1.16487 1.21636 1.22566 1.30213 1.33874 1.38753 1.41892 1.42116 1.46984
+ 1.53715 1.56968 1.58659 1.58893 1.63419 1.64574 1.70561 1.70805 1.77152 1.77554
+ 1.82630 1.85325 1.86116 1.92801 1.93631 1.93907 1.94078 1.97643 1.98915 2.03319
+ 2.04219 2.05125 2.07022 2.12147 2.16130 2.20004 2.20327 2.21084 2.35030 2.45097
+ 2.45585 2.49953 2.57448 2.59737 2.64341 2.69920 2.71729 2.73829 2.75876 3.12654
+ 3.18580 4.01546 4.09380 4.12685 4.17169 4.17431 4.22044 4.22397 4.30541 4.30949
+ 4.38855 7.36570 7.38218 25.27561 85.99756
+ == 30-th k-point (0.00000,0.43787,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76817 -5.76816 -5.76816 -5.76517 -5.76517 -2.59358 -2.08979
+ -2.08977 -2.08967 -2.08966 -2.08763 -2.08761 -2.08760 -2.08758 -2.08666 -2.08658 -1.58936
+ -1.58407 -1.58122 -0.65986 -0.64396 -0.36872 -0.32265 -0.30141 -0.24121 -0.20542 -0.16697
+ -0.15953 0.12665 0.13455 0.19113 0.22447 0.30075 0.31122 0.33189 0.36572 0.40787
+ 0.46292 0.47331 0.52765 0.54147 0.57753 0.64438 0.66227 0.70907 0.71809 0.73242
+ 0.76700 0.79832 0.81337 0.84456 0.89340 0.91602 0.95904 1.01815 1.04691 1.05607
+ 1.09205 1.10513 1.16968 1.25990 1.28835 1.36746 1.38954 1.41551 1.44315 1.45580
+ 1.49153 1.53977 1.60653 1.60832 1.62906 1.63591 1.68324 1.70864 1.74514 1.75097
+ 1.77547 1.81188 1.84272 1.85205 1.86564 1.90575 1.95687 1.96065 1.98961 1.99083
+ 2.05539 2.06481 2.06597 2.07368 2.18268 2.23300 2.24160 2.26268 2.31567 2.51278
+ 2.55917 2.57143 2.63108 2.66647 2.70921 2.71590 2.73522 2.76050 2.84924 3.05438
+ 3.09540 3.95682 4.02161 4.08705 4.16969 4.17744 4.18153 4.20927 4.29272 4.29478
+ 4.33743 7.40881 7.45770 25.37809 86.03361
+ == 31-th k-point (0.00000,0.58383,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86825 -7.86824 -5.76817 -5.76817 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08979
+ -2.08977 -2.08965 -2.08964 -2.08764 -2.08762 -2.08761 -2.08759 -2.08665 -2.08657 -1.59120
+ -1.58369 -1.58170 -0.64289 -0.63558 -0.39046 -0.34343 -0.30460 -0.25072 -0.21236 -0.15433
+ -0.14774 0.12512 0.14915 0.20627 0.22810 0.27023 0.34103 0.35151 0.36625 0.39014
+ 0.44699 0.47052 0.49981 0.51406 0.54697 0.67868 0.68040 0.76533 0.77701 0.78638
+ 0.80211 0.82992 0.85116 0.85810 0.87374 0.89959 0.96971 0.97936 0.99889 1.00582
+ 1.03239 1.04088 1.19985 1.23810 1.31400 1.37029 1.40406 1.43974 1.48269 1.48650
+ 1.53675 1.56862 1.57172 1.60588 1.60710 1.60861 1.64769 1.67398 1.73593 1.77551
+ 1.77607 1.79861 1.82608 1.84539 1.84689 1.90390 1.90951 1.96072 1.97232 1.97722
+ 2.04878 2.05124 2.06580 2.10263 2.19840 2.20453 2.25167 2.30414 2.31321 2.57339
+ 2.58064 2.59600 2.68282 2.68718 2.69629 2.76134 2.77142 2.84796 2.90571 2.93374
+ 3.02464 3.92300 3.97447 4.06084 4.17841 4.21095 4.21326 4.24011 4.26598 4.29265
+ 4.31433 7.38930 7.51199 25.37654 86.03318
+ == 32-th k-point (0.12640,-0.36490,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58741
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30094 -0.29727 -0.25722 -0.20361 -0.18115
+ -0.15425 0.11268 0.14117 0.16142 0.22327 0.29640 0.29640 0.37267 0.41363 0.43461
+ 0.47672 0.48739 0.50715 0.53870 0.56402 0.60106 0.63044 0.63670 0.68021 0.72605
+ 0.76314 0.82272 0.82430 0.85900 0.87955 0.91478 0.98019 0.99432 1.01028 1.04847
+ 1.09480 1.11458 1.18926 1.24617 1.25168 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56848 1.58348 1.61925 1.65365 1.65626 1.69936 1.70351 1.75830
+ 1.79766 1.82342 1.87090 1.87997 1.88779 1.91557 1.94291 1.95235 1.99317 2.00407
+ 2.02028 2.05168 2.05656 2.09439 2.13706 2.18808 2.20361 2.25339 2.31446 2.49294
+ 2.50125 2.56742 2.60454 2.65792 2.68576 2.70915 2.74169 2.75635 2.79726 3.06171
+ 3.14243 4.00355 4.05981 4.09918 4.14420 4.15460 4.19081 4.19436 4.23620 4.27993
+ 4.29820 7.43080 7.43307 25.40514 86.04251
+ == 33-th k-point (0.12640,-0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16309 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76516 -2.59396 -2.08979
+ -2.08978 -2.08973 -2.08973 -2.08761 -2.08759 -2.08759 -2.08757 -2.08669 -2.08662 -1.58522
+ -1.58341 -1.57995 -0.70092 -0.66547 -0.34792 -0.28362 -0.25825 -0.22602 -0.20227 -0.16090
+ -0.15080 0.12242 0.14359 0.14692 0.20716 0.24989 0.25881 0.39535 0.43460 0.45035
+ 0.47166 0.49968 0.52572 0.53952 0.57460 0.57635 0.61905 0.65507 0.68525 0.71803
+ 0.82552 0.83300 0.85158 0.85165 0.87702 0.92523 0.94564 0.96111 1.01865 1.06551
+ 1.10010 1.13911 1.19484 1.22436 1.35358 1.36765 1.38348 1.48585 1.50718 1.52248
+ 1.54582 1.56261 1.58680 1.61019 1.62200 1.65656 1.66950 1.72080 1.75966 1.79663
+ 1.86834 1.87925 1.87975 1.89170 1.90358 1.95527 1.96126 1.96578 2.00814 2.02090
+ 2.02835 2.06508 2.07731 2.11738 2.13874 2.19795 2.19981 2.32219 2.37178 2.41825
+ 2.44027 2.50528 2.56697 2.57954 2.63646 2.68157 2.70001 2.75971 2.77660 3.13025
+ 3.18679 4.05206 4.10840 4.12059 4.18430 4.18456 4.24930 4.24966 4.25671 4.35717
+ 4.37661 7.34660 7.46501 25.31182 86.01072
+ == 34-th k-point (0.12640,-0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16310 -52.16310 -52.16310 -52.16309 -52.16225 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76516 -5.76516 -2.59417 -2.08979
+ -2.08978 -2.08977 -2.08976 -2.08760 -2.08759 -2.08757 -2.08756 -2.08671 -2.08664 -1.58580
+ -1.58040 -1.57897 -0.71899 -0.67526 -0.36846 -0.25235 -0.23475 -0.21792 -0.18333 -0.16320
+ -0.13864 0.14883 0.15223 0.16924 0.18576 0.22668 0.23953 0.34567 0.43732 0.44848
+ 0.48425 0.49516 0.52791 0.55279 0.55653 0.58557 0.64505 0.68654 0.69218 0.73930
+ 0.80219 0.81486 0.85403 0.88133 0.91956 0.94230 0.94546 0.95869 0.96742 1.04688
+ 1.17582 1.18184 1.19158 1.20735 1.35971 1.44878 1.49545 1.49684 1.51593 1.53697
+ 1.54581 1.55230 1.61905 1.66454 1.67289 1.69538 1.69984 1.73324 1.79871 1.81269
+ 1.82685 1.84838 1.86831 1.92180 1.92561 1.93931 1.95180 1.98775 2.01830 2.02610
+ 2.03624 2.09406 2.11121 2.15599 2.16138 2.16853 2.20050 2.31682 2.39511 2.39726
+ 2.40604 2.45446 2.46830 2.58069 2.58307 2.63159 2.64824 2.81218 2.81745 3.15876
+ 3.22004 4.07049 4.13104 4.19650 4.20008 4.20861 4.27282 4.30218 4.31027 4.35959
+ 4.44130 7.28041 7.54792 25.19063 85.96746
+ == 35-th k-point (0.12640,0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16310 -52.16310 -52.16310 -52.16309 -52.16225 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76516 -5.76516 -2.59417 -2.08979
+ -2.08978 -2.08977 -2.08976 -2.08760 -2.08759 -2.08757 -2.08756 -2.08671 -2.08664 -1.58580
+ -1.58040 -1.57897 -0.71899 -0.67526 -0.36846 -0.25235 -0.23475 -0.21791 -0.18333 -0.16320
+ -0.13864 0.14883 0.15223 0.16924 0.18576 0.22668 0.23953 0.34567 0.43732 0.44848
+ 0.48425 0.49516 0.52791 0.55279 0.55653 0.58557 0.64505 0.68654 0.69218 0.73930
+ 0.80219 0.81486 0.85403 0.88133 0.91956 0.94230 0.94546 0.95869 0.96742 1.04688
+ 1.17582 1.18184 1.19158 1.20735 1.35971 1.44878 1.49545 1.49684 1.51593 1.53697
+ 1.54581 1.55230 1.61905 1.66454 1.67289 1.69538 1.69984 1.73324 1.79871 1.81269
+ 1.82685 1.84838 1.86831 1.92180 1.92561 1.93931 1.95180 1.98775 2.01830 2.02610
+ 2.03624 2.09406 2.11121 2.15599 2.16138 2.16853 2.20050 2.31682 2.39511 2.39726
+ 2.40604 2.45446 2.46830 2.58069 2.58307 2.63158 2.64824 2.81218 2.81745 3.15876
+ 3.22004 4.07049 4.13104 4.19650 4.20008 4.20861 4.27282 4.30218 4.31027 4.35959
+ 4.44130 7.28041 7.54792 25.19063 85.96746
+ == 36-th k-point (0.12640,0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16309 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76516 -2.59396 -2.08979
+ -2.08978 -2.08973 -2.08973 -2.08761 -2.08759 -2.08759 -2.08757 -2.08669 -2.08662 -1.58522
+ -1.58341 -1.57995 -0.70092 -0.66547 -0.34792 -0.28362 -0.25825 -0.22602 -0.20227 -0.16091
+ -0.15080 0.12242 0.14359 0.14692 0.20716 0.24989 0.25881 0.39535 0.43460 0.45035
+ 0.47166 0.49968 0.52572 0.53952 0.57460 0.57635 0.61905 0.65507 0.68525 0.71803
+ 0.82552 0.83300 0.85158 0.85165 0.87702 0.92523 0.94564 0.96111 1.01865 1.06551
+ 1.10010 1.13911 1.19484 1.22436 1.35358 1.36765 1.38348 1.48585 1.50718 1.52248
+ 1.54582 1.56261 1.58680 1.61019 1.62200 1.65656 1.66950 1.72080 1.75966 1.79663
+ 1.86834 1.87925 1.87975 1.89170 1.90358 1.95527 1.96126 1.96578 2.00814 2.02090
+ 2.02835 2.06508 2.07731 2.11738 2.13874 2.19795 2.19981 2.32219 2.37178 2.41825
+ 2.44027 2.50528 2.56697 2.57954 2.63646 2.68157 2.70001 2.75971 2.77660 3.13024
+ 3.18679 4.05206 4.10840 4.12059 4.18430 4.18456 4.24930 4.24966 4.25671 4.35717
+ 4.37661 7.34660 7.46501 25.31182 86.01072
+ == 37-th k-point (0.12640,0.36490,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58741
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29727 -0.25722 -0.20361 -0.18115
+ -0.15425 0.11267 0.14117 0.16142 0.22327 0.29640 0.29640 0.37267 0.41363 0.43461
+ 0.47671 0.48739 0.50715 0.53870 0.56402 0.60106 0.63044 0.63670 0.68021 0.72605
+ 0.76314 0.82272 0.82430 0.85900 0.87955 0.91478 0.98019 0.99432 1.01028 1.04847
+ 1.09480 1.11458 1.18926 1.24617 1.25168 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56848 1.58348 1.61925 1.65365 1.65626 1.69936 1.70351 1.75830
+ 1.79766 1.82342 1.87090 1.87997 1.88779 1.91557 1.94291 1.95235 1.99317 2.00407
+ 2.02028 2.05168 2.05656 2.09439 2.13706 2.18808 2.20360 2.25339 2.31446 2.49294
+ 2.50124 2.56742 2.60454 2.65792 2.68576 2.70915 2.74169 2.75635 2.79725 3.06171
+ 3.14242 4.00355 4.05981 4.09918 4.14420 4.15460 4.19081 4.19435 4.23620 4.27993
+ 4.29820 7.43080 7.43307 25.40514 86.04251
+ == 38-th k-point (0.12640,0.51085,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59019
+ -1.58371 -1.58266 -0.64388 -0.63541 -0.37555 -0.34088 -0.29863 -0.25927 -0.20632 -0.20445
+ -0.13590 0.12256 0.15058 0.18815 0.22305 0.28955 0.34350 0.35084 0.40781 0.42180
+ 0.43271 0.45720 0.47202 0.52482 0.54716 0.61684 0.63095 0.65474 0.69535 0.73128
+ 0.78285 0.79021 0.83233 0.86951 0.88381 0.91401 0.92792 0.93418 0.96373 1.00458
+ 1.04474 1.08720 1.11475 1.21153 1.26311 1.31193 1.35798 1.38193 1.43746 1.46954
+ 1.49472 1.50868 1.53262 1.58282 1.60417 1.64033 1.64730 1.66717 1.67554 1.72100
+ 1.74256 1.76687 1.78938 1.83327 1.84176 1.88619 1.89915 1.93556 1.96783 1.97113
+ 1.99716 2.03034 2.08260 2.09617 2.14312 2.17264 2.20402 2.22113 2.28594 2.32276
+ 2.55958 2.57843 2.61607 2.66026 2.69238 2.73622 2.73929 2.76125 2.78439 2.88752
+ 2.96955 3.11794 3.95662 4.00730 4.06431 4.12204 4.16484 4.17182 4.22777 4.24925
+ 4.25852 4.30709 7.43951 7.49168 25.44272 86.05573
+ == 39-th k-point (0.12640,0.65681,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59019
+ -1.58371 -1.58265 -0.64388 -0.63541 -0.37555 -0.34088 -0.29863 -0.25927 -0.20632 -0.20445
+ -0.13590 0.12256 0.15058 0.18815 0.22305 0.28955 0.34350 0.35084 0.40781 0.42180
+ 0.43271 0.45720 0.47202 0.52482 0.54716 0.61684 0.63095 0.65474 0.69535 0.73128
+ 0.78285 0.79021 0.83233 0.86951 0.88381 0.91401 0.92792 0.93418 0.96373 1.00458
+ 1.04474 1.08720 1.11475 1.21153 1.26311 1.31193 1.35798 1.38193 1.43746 1.46954
+ 1.49472 1.50868 1.53262 1.58282 1.60417 1.64033 1.64730 1.66717 1.67554 1.72100
+ 1.74256 1.76687 1.78938 1.83327 1.84176 1.88619 1.89915 1.93556 1.96783 1.97113
+ 1.99716 2.03034 2.08260 2.09617 2.14312 2.17264 2.20402 2.22113 2.28594 2.32276
+ 2.55958 2.57843 2.61607 2.66026 2.69238 2.73622 2.73929 2.76125 2.78439 2.88752
+ 2.96955 3.11794 3.95662 4.00730 4.06431 4.12204 4.16484 4.17182 4.22777 4.24925
+ 4.25852 4.30709 7.43951 7.49168 25.44272 86.05573
+ == 40-th k-point (0.25281,-0.29192,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58742
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29727 -0.25721 -0.20361 -0.18115
+ -0.15424 0.11267 0.14117 0.16142 0.22327 0.29640 0.29640 0.37266 0.41362 0.43462
+ 0.47672 0.48739 0.50714 0.53868 0.56401 0.60106 0.63044 0.63671 0.68022 0.72607
+ 0.76314 0.82272 0.82430 0.85901 0.87955 0.91476 0.98021 0.99430 1.01029 1.04847
+ 1.09480 1.11457 1.18927 1.24616 1.25168 1.34900 1.34964 1.42145 1.42592 1.48080
+ 1.51989 1.52456 1.56850 1.58348 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82341 1.87091 1.87995 1.88779 1.91556 1.94292 1.95240 1.99316 2.00402
+ 2.02026 2.05167 2.05659 2.09442 2.13705 2.18807 2.20359 2.25338 2.31448 2.49293
+ 2.50124 2.56742 2.60455 2.65791 2.68576 2.70915 2.74168 2.75637 2.79725 3.06174
+ 3.14242 4.00356 4.05983 4.09917 4.14420 4.15459 4.19081 4.19434 4.23619 4.27992
+ 4.29818 7.43081 7.43307 25.40514 86.04251
+ == 41-th k-point (0.25281,-0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59388 -2.08979
+ -2.08978 -2.08972 -2.08971 -2.08761 -2.08760 -2.08760 -2.08757 -2.08668 -2.08661 -1.58496
+ -1.58491 -1.58009 -0.69267 -0.66108 -0.34459 -0.29469 -0.27717 -0.21538 -0.18914 -0.18325
+ -0.15899 0.12256 0.14158 0.15853 0.21047 0.26625 0.26856 0.38134 0.40754 0.42408
+ 0.48145 0.50959 0.55170 0.56556 0.58047 0.61808 0.62245 0.64032 0.64815 0.76125
+ 0.76155 0.77816 0.86892 0.88617 0.91076 0.93648 0.95374 0.99431 1.00273 1.02729
+ 1.16058 1.16488 1.21635 1.22566 1.30214 1.33875 1.38753 1.41891 1.42114 1.46984
+ 1.53715 1.56968 1.58662 1.58893 1.63421 1.64574 1.70558 1.70805 1.77152 1.77557
+ 1.82631 1.85326 1.86117 1.92802 1.93630 1.93908 1.94075 1.97640 1.98916 2.03316
+ 2.04216 2.05125 2.07025 2.12151 2.16129 2.20001 2.20328 2.21079 2.35032 2.45094
+ 2.45588 2.49954 2.57446 2.59738 2.64342 2.69919 2.71732 2.73830 2.75871 3.12661
+ 3.18579 4.01547 4.09381 4.12684 4.17168 4.17429 4.22044 4.22400 4.30538 4.30947
+ 4.38853 7.36570 7.38219 25.27561 85.99756
+ == 42-th k-point (0.25281,0.00000,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16311 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76516 -2.59396 -2.08979
+ -2.08978 -2.08973 -2.08973 -2.08761 -2.08759 -2.08759 -2.08757 -2.08669 -2.08662 -1.58522
+ -1.58341 -1.57995 -0.70092 -0.66547 -0.34792 -0.28361 -0.25825 -0.22602 -0.20227 -0.16090
+ -0.15080 0.12243 0.14358 0.14691 0.20717 0.24989 0.25881 0.39535 0.43458 0.45034
+ 0.47165 0.49967 0.52572 0.53952 0.57461 0.57635 0.61904 0.65508 0.68526 0.71804
+ 0.82552 0.83300 0.85157 0.85165 0.87702 0.92526 0.94565 0.96111 1.01859 1.06551
+ 1.10010 1.13912 1.19484 1.22436 1.35358 1.36765 1.38348 1.48583 1.50720 1.52249
+ 1.54581 1.56262 1.58679 1.61020 1.62201 1.65655 1.66949 1.72078 1.75967 1.79666
+ 1.86836 1.87925 1.87976 1.89168 1.90357 1.95525 1.96125 1.96578 2.00813 2.02090
+ 2.02835 2.06506 2.07731 2.11737 2.13876 2.19794 2.19980 2.32215 2.37183 2.41827
+ 2.44031 2.50526 2.56694 2.57951 2.63646 2.68157 2.70004 2.75976 2.77655 3.13024
+ 3.18685 4.05208 4.10838 4.12059 4.18429 4.18456 4.24930 4.24966 4.25673 4.35716
+ 4.37660 7.34661 7.46501 25.31183 86.01072
+ == 43-th k-point (0.25281,0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23618 -52.16311 -52.16310 -52.16310 -52.16310 -52.16226 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59388 -2.08979
+ -2.08978 -2.08971 -2.08971 -2.08761 -2.08760 -2.08760 -2.08757 -2.08668 -2.08661 -1.58496
+ -1.58491 -1.58009 -0.69267 -0.66108 -0.34459 -0.29469 -0.27717 -0.21538 -0.18914 -0.18326
+ -0.15899 0.12256 0.14159 0.15853 0.21047 0.26624 0.26856 0.38134 0.40754 0.42408
+ 0.48145 0.50959 0.55170 0.56556 0.58047 0.61808 0.62245 0.64032 0.64815 0.76125
+ 0.76155 0.77816 0.86892 0.88618 0.91076 0.93648 0.95374 0.99431 1.00273 1.02729
+ 1.16059 1.16488 1.21635 1.22566 1.30214 1.33875 1.38753 1.41891 1.42114 1.46984
+ 1.53715 1.56968 1.58662 1.58893 1.63421 1.64574 1.70558 1.70805 1.77152 1.77557
+ 1.82631 1.85326 1.86117 1.92802 1.93630 1.93908 1.94075 1.97640 1.98916 2.03316
+ 2.04216 2.05125 2.07025 2.12151 2.16129 2.20001 2.20328 2.21079 2.35032 2.45094
+ 2.45588 2.49954 2.57446 2.59737 2.64342 2.69919 2.71732 2.73830 2.75871 3.12661
+ 3.18579 4.01547 4.09381 4.12684 4.17168 4.17429 4.22044 4.22400 4.30538 4.30947
+ 4.38853 7.36570 7.38219 25.27561 85.99756
+ == 44-th k-point (0.25281,0.29192,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58741
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29727 -0.25721 -0.20361 -0.18115
+ -0.15424 0.11267 0.14117 0.16142 0.22327 0.29640 0.29640 0.37266 0.41362 0.43462
+ 0.47673 0.48739 0.50714 0.53868 0.56401 0.60106 0.63044 0.63671 0.68022 0.72607
+ 0.76314 0.82272 0.82430 0.85901 0.87955 0.91476 0.98021 0.99430 1.01029 1.04847
+ 1.09480 1.11457 1.18928 1.24616 1.25168 1.34900 1.34964 1.42145 1.42592 1.48080
+ 1.51989 1.52456 1.56850 1.58348 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82341 1.87091 1.87995 1.88779 1.91556 1.94292 1.95240 1.99316 2.00402
+ 2.02026 2.05167 2.05659 2.09442 2.13705 2.18807 2.20359 2.25338 2.31448 2.49293
+ 2.50124 2.56742 2.60455 2.65791 2.68576 2.70915 2.74168 2.75637 2.79725 3.06174
+ 3.14242 4.00356 4.05983 4.09917 4.14420 4.15459 4.19081 4.19434 4.23619 4.27993
+ 4.29818 7.43081 7.43307 25.40514 86.04251
+ == 45-th k-point (0.25281,0.43787,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08975
+ -2.08973 -2.08968 -2.08967 -2.08764 -2.08763 -2.08760 -2.08758 -2.08665 -2.08657 -1.58881
+ -1.58399 -1.58373 -0.64485 -0.63524 -0.35587 -0.33761 -0.28474 -0.26867 -0.25225 -0.19927
+ -0.13620 0.11671 0.15362 0.16241 0.23592 0.31793 0.33719 0.35286 0.38688 0.44859
+ 0.49087 0.50135 0.50485 0.52437 0.53179 0.58056 0.58288 0.60506 0.61300 0.71277
+ 0.78046 0.78716 0.84087 0.85873 0.87640 0.90285 0.95879 0.96899 0.98008 1.03284
+ 1.03487 1.11190 1.18617 1.21695 1.24611 1.24942 1.36444 1.39348 1.42457 1.43011
+ 1.44731 1.49610 1.51061 1.55846 1.58815 1.60520 1.62463 1.67321 1.70322 1.70923
+ 1.76069 1.76940 1.77758 1.82423 1.84771 1.90053 1.90730 1.95263 1.95399 1.97791
+ 2.00544 2.05109 2.06767 2.08869 2.09135 2.12709 2.16312 2.23074 2.26119 2.31021
+ 2.51803 2.56346 2.62010 2.63971 2.68721 2.71830 2.73245 2.76416 2.77511 2.86928
+ 2.98883 3.16626 3.98681 4.01320 4.05315 4.10964 4.12257 4.15439 4.18445 4.20608
+ 4.21727 4.29473 7.45808 7.48156 25.48806 86.07121
+ == 46-th k-point (0.25281,0.58383,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16313 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59338 -2.08974
+ -2.08971 -2.08968 -2.08967 -2.08765 -2.08763 -2.08761 -2.08758 -2.08664 -2.08656 -1.58889
+ -1.58550 -1.58347 -0.63250 -0.62844 -0.35629 -0.35399 -0.29626 -0.26689 -0.26086 -0.21765
+ -0.11735 0.10335 0.16215 0.17789 0.24573 0.29697 0.34982 0.37361 0.40861 0.44518
+ 0.48043 0.49606 0.50393 0.52481 0.53701 0.56783 0.57067 0.62864 0.63956 0.74846
+ 0.76610 0.77770 0.78620 0.81087 0.83522 0.89398 0.99453 1.01807 1.03457 1.06864
+ 1.07252 1.12817 1.14586 1.17510 1.26142 1.31268 1.33386 1.39902 1.40200 1.43445
+ 1.47900 1.48538 1.51827 1.57941 1.58141 1.63152 1.64033 1.66563 1.68914 1.69502
+ 1.72092 1.77006 1.78105 1.80609 1.84664 1.88483 1.91739 1.92035 1.93767 1.96141
+ 1.98820 2.03457 2.05064 2.07449 2.10432 2.15766 2.16463 2.23736 2.28112 2.29797
+ 2.54564 2.58803 2.61329 2.62836 2.67552 2.73752 2.76160 2.78565 2.82594 2.84845
+ 3.04851 3.16059 3.95957 3.99224 4.02690 4.05159 4.11497 4.14258 4.16072 4.20226
+ 4.20791 4.28095 7.43003 7.47668 25.47540 86.06654
+ == 47-th k-point (0.25281,0.72979,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08975
+ -2.08973 -2.08968 -2.08967 -2.08764 -2.08763 -2.08760 -2.08758 -2.08665 -2.08657 -1.58881
+ -1.58399 -1.58373 -0.64485 -0.63524 -0.35587 -0.33761 -0.28474 -0.26867 -0.25226 -0.19927
+ -0.13621 0.11671 0.15362 0.16241 0.23592 0.31794 0.33719 0.35286 0.38688 0.44859
+ 0.49087 0.50135 0.50485 0.52437 0.53179 0.58057 0.58288 0.60505 0.61300 0.71277
+ 0.78046 0.78716 0.84087 0.85873 0.87640 0.90285 0.95879 0.96899 0.98008 1.03284
+ 1.03487 1.11190 1.18617 1.21695 1.24611 1.24942 1.36444 1.39348 1.42457 1.43011
+ 1.44731 1.49610 1.51061 1.55846 1.58815 1.60520 1.62463 1.67321 1.70322 1.70923
+ 1.76069 1.76940 1.77758 1.82423 1.84771 1.90053 1.90730 1.95263 1.95399 1.97791
+ 2.00544 2.05109 2.06767 2.08869 2.09135 2.12709 2.16312 2.23074 2.26119 2.31021
+ 2.51803 2.56346 2.62010 2.63971 2.68721 2.71830 2.73245 2.76417 2.77511 2.86928
+ 2.98883 3.16626 3.98681 4.01320 4.05315 4.10964 4.12257 4.15439 4.18445 4.20608
+ 4.21727 4.29473 7.45808 7.48156 25.48806 86.07121
+ == 48-th k-point (0.37921,-0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59358 -2.08979
+ -2.08977 -2.08967 -2.08966 -2.08763 -2.08761 -2.08760 -2.08758 -2.08666 -2.08658 -1.58936
+ -1.58407 -1.58122 -0.65986 -0.64396 -0.36872 -0.32265 -0.30141 -0.24120 -0.20542 -0.16697
+ -0.15952 0.12662 0.13457 0.19112 0.22447 0.30076 0.31121 0.33187 0.36570 0.40786
+ 0.46291 0.47331 0.52763 0.54147 0.57753 0.64437 0.66227 0.70908 0.71812 0.73242
+ 0.76701 0.79833 0.81336 0.84455 0.89343 0.91602 0.95905 1.01814 1.04689 1.05607
+ 1.09204 1.10515 1.16966 1.25989 1.28835 1.36746 1.38953 1.41550 1.44314 1.45580
+ 1.49153 1.53977 1.60656 1.60833 1.62908 1.63590 1.68323 1.70862 1.74516 1.75095
+ 1.77549 1.81189 1.84272 1.85205 1.86567 1.90576 1.95684 1.96065 1.98964 1.99083
+ 2.05533 2.06486 2.06593 2.07369 2.18266 2.23297 2.24157 2.26265 2.31570 2.51274
+ 2.55917 2.57140 2.63110 2.66645 2.70921 2.71589 2.73522 2.76055 2.84923 3.05444
+ 3.09540 3.95684 4.02164 4.08704 4.16967 4.17742 4.18149 4.20927 4.29269 4.29476
+ 4.33742 7.40881 7.45770 25.37809 86.03361
+ == 49-th k-point (0.37921,-0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58742
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30095 -0.29728 -0.25721 -0.20360 -0.18115
+ -0.15426 0.11268 0.14117 0.16141 0.22327 0.29639 0.29640 0.37265 0.41361 0.43462
+ 0.47672 0.48738 0.50715 0.53869 0.56402 0.60106 0.63044 0.63671 0.68020 0.72606
+ 0.76315 0.82272 0.82431 0.85902 0.87955 0.91478 0.98020 0.99432 1.01029 1.04844
+ 1.09480 1.11459 1.18921 1.24615 1.25167 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56851 1.58349 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82342 1.87091 1.87996 1.88779 1.91557 1.94290 1.95240 1.99313 2.00405
+ 2.02026 2.05165 2.05660 2.09440 2.13705 2.18806 2.20360 2.25337 2.31448 2.49292
+ 2.50127 2.56745 2.60452 2.65791 2.68575 2.70918 2.74168 2.75636 2.79727 3.06172
+ 3.14247 4.00356 4.05983 4.09914 4.14419 4.15459 4.19081 4.19434 4.23621 4.27993
+ 4.29818 7.43081 7.43308 25.40515 86.04251
+ == 50-th k-point (0.37921,0.07298,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59367 -2.08978
+ -2.08976 -2.08969 -2.08968 -2.08762 -2.08762 -2.08759 -2.08758 -2.08667 -2.08659 -1.58742
+ -1.58435 -1.58151 -0.67072 -0.64930 -0.34741 -0.30094 -0.29728 -0.25721 -0.20360 -0.18115
+ -0.15426 0.11268 0.14117 0.16141 0.22327 0.29639 0.29640 0.37265 0.41361 0.43462
+ 0.47672 0.48738 0.50715 0.53870 0.56402 0.60106 0.63044 0.63671 0.68020 0.72606
+ 0.76315 0.82272 0.82431 0.85902 0.87955 0.91478 0.98020 0.99432 1.01029 1.04844
+ 1.09480 1.11459 1.18921 1.24615 1.25167 1.34900 1.34964 1.42145 1.42593 1.48080
+ 1.51989 1.52456 1.56851 1.58349 1.61925 1.65365 1.65625 1.69935 1.70350 1.75829
+ 1.79767 1.82342 1.87091 1.87996 1.88779 1.91556 1.94290 1.95240 1.99313 2.00405
+ 2.02026 2.05165 2.05660 2.09440 2.13705 2.18806 2.20360 2.25337 2.31448 2.49292
+ 2.50127 2.56745 2.60452 2.65791 2.68575 2.70918 2.74168 2.75636 2.79727 3.06172
+ 3.14247 4.00356 4.05983 4.09914 4.14419 4.15459 4.19081 4.19434 4.23621 4.27993
+ 4.29818 7.43081 7.43308 25.40515 86.04251
+ == 51-th k-point (0.37921,0.21894,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76817 -5.76816 -5.76816 -5.76517 -5.76517 -2.59358 -2.08979
+ -2.08977 -2.08967 -2.08966 -2.08763 -2.08762 -2.08760 -2.08758 -2.08666 -2.08658 -1.58936
+ -1.58407 -1.58122 -0.65986 -0.64396 -0.36872 -0.32265 -0.30141 -0.24120 -0.20542 -0.16697
+ -0.15952 0.12663 0.13457 0.19113 0.22447 0.30075 0.31121 0.33187 0.36570 0.40786
+ 0.46292 0.47331 0.52763 0.54147 0.57753 0.64437 0.66227 0.70908 0.71812 0.73242
+ 0.76701 0.79833 0.81336 0.84455 0.89343 0.91602 0.95905 1.01814 1.04689 1.05607
+ 1.09204 1.10515 1.16966 1.25989 1.28835 1.36746 1.38953 1.41550 1.44314 1.45580
+ 1.49153 1.53977 1.60656 1.60833 1.62907 1.63590 1.68323 1.70862 1.74516 1.75095
+ 1.77549 1.81189 1.84272 1.85205 1.86567 1.90576 1.95684 1.96065 1.98964 1.99083
+ 2.05533 2.06486 2.06593 2.07369 2.18266 2.23297 2.24157 2.26265 2.31570 2.51274
+ 2.55917 2.57141 2.63110 2.66645 2.70921 2.71589 2.73522 2.76055 2.84923 3.05444
+ 3.09540 3.95684 4.02164 4.08704 4.16967 4.17742 4.18149 4.20927 4.29269 4.29476
+ 4.33742 7.40881 7.45770 25.37809 86.03361
+ == 52-th k-point (0.37921,0.36490,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20445
+ -0.13590 0.12254 0.15060 0.18814 0.22305 0.28954 0.34350 0.35083 0.40780 0.42179
+ 0.43272 0.45719 0.47201 0.52482 0.54716 0.61684 0.63093 0.65472 0.69536 0.73131
+ 0.78286 0.79022 0.83235 0.86951 0.88379 0.91404 0.92791 0.93420 0.96373 1.00458
+ 1.04472 1.08720 1.11477 1.21154 1.26310 1.31193 1.35798 1.38193 1.43746 1.46951
+ 1.49473 1.50869 1.53262 1.58282 1.60419 1.64033 1.64730 1.66717 1.67554 1.72101
+ 1.74258 1.76687 1.78939 1.83327 1.84176 1.88620 1.89917 1.93559 1.96780 1.97117
+ 1.99716 2.03029 2.08263 2.09617 2.14310 2.17263 2.20400 2.22112 2.28592 2.32276
+ 2.55957 2.57841 2.61605 2.66024 2.69236 2.73623 2.73931 2.76127 2.78444 2.88751
+ 2.96956 3.11794 3.95665 4.00733 4.06429 4.12202 4.16482 4.17181 4.22776 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 53-th k-point (0.37921,0.51085,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16313 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59338 -2.08974
+ -2.08972 -2.08967 -2.08967 -2.08765 -2.08763 -2.08761 -2.08758 -2.08664 -2.08656 -1.58889
+ -1.58550 -1.58347 -0.63251 -0.62844 -0.35629 -0.35399 -0.29625 -0.26689 -0.26085 -0.21765
+ -0.11736 0.10336 0.16215 0.17790 0.24573 0.29696 0.34983 0.37360 0.40862 0.44517
+ 0.48043 0.49606 0.50393 0.52479 0.53702 0.56782 0.57066 0.62865 0.63955 0.74846
+ 0.76610 0.77771 0.78619 0.81089 0.83521 0.89400 0.99453 1.01808 1.03457 1.06865
+ 1.07251 1.12817 1.14588 1.17508 1.26141 1.31267 1.33383 1.39902 1.40200 1.43445
+ 1.47901 1.48538 1.51828 1.57942 1.58141 1.63150 1.64032 1.66563 1.68914 1.69502
+ 1.72091 1.77008 1.78105 1.80610 1.84662 1.88483 1.91739 1.92040 1.93768 1.96142
+ 1.98819 2.03453 2.05062 2.07450 2.10430 2.15766 2.16461 2.23737 2.28110 2.29797
+ 2.54562 2.58804 2.61329 2.62836 2.67550 2.73752 2.76163 2.78568 2.82595 2.84844
+ 3.04847 3.16061 3.95959 3.99225 4.02688 4.05157 4.11497 4.14258 4.16072 4.20225
+ 4.20790 4.28094 7.43003 7.47669 25.47540 86.06654
+ == 54-th k-point (0.37921,0.65681,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16313 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59338 -2.08974
+ -2.08972 -2.08967 -2.08967 -2.08765 -2.08763 -2.08761 -2.08758 -2.08664 -2.08656 -1.58889
+ -1.58550 -1.58347 -0.63251 -0.62844 -0.35629 -0.35399 -0.29625 -0.26689 -0.26085 -0.21765
+ -0.11736 0.10336 0.16215 0.17790 0.24573 0.29695 0.34983 0.37361 0.40862 0.44517
+ 0.48043 0.49606 0.50393 0.52479 0.53702 0.56783 0.57066 0.62865 0.63955 0.74846
+ 0.76610 0.77771 0.78619 0.81089 0.83521 0.89400 0.99453 1.01808 1.03457 1.06865
+ 1.07251 1.12817 1.14588 1.17508 1.26141 1.31267 1.33383 1.39902 1.40200 1.43445
+ 1.47901 1.48538 1.51828 1.57942 1.58141 1.63150 1.64032 1.66563 1.68914 1.69502
+ 1.72091 1.77008 1.78105 1.80610 1.84662 1.88483 1.91739 1.92040 1.93768 1.96142
+ 1.98819 2.03453 2.05062 2.07450 2.10430 2.15766 2.16461 2.23737 2.28110 2.29797
+ 2.54562 2.58804 2.61329 2.62836 2.67550 2.73752 2.76163 2.78568 2.82595 2.84844
+ 3.04846 3.16062 3.95959 3.99225 4.02688 4.05157 4.11497 4.14258 4.16072 4.20225
+ 4.20790 4.28094 7.43003 7.47669 25.47540 86.06654
+ == 55-th k-point (0.37921,0.80277,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20445
+ -0.13590 0.12254 0.15059 0.18814 0.22305 0.28954 0.34350 0.35083 0.40780 0.42179
+ 0.43271 0.45719 0.47201 0.52482 0.54716 0.61684 0.63093 0.65472 0.69536 0.73131
+ 0.78286 0.79022 0.83235 0.86951 0.88379 0.91404 0.92791 0.93420 0.96373 1.00458
+ 1.04472 1.08720 1.11476 1.21154 1.26310 1.31192 1.35798 1.38193 1.43746 1.46951
+ 1.49473 1.50869 1.53262 1.58282 1.60419 1.64032 1.64730 1.66717 1.67554 1.72101
+ 1.74258 1.76687 1.78939 1.83327 1.84176 1.88620 1.89917 1.93559 1.96780 1.97117
+ 1.99716 2.03029 2.08263 2.09617 2.14310 2.17263 2.20400 2.22112 2.28592 2.32276
+ 2.55957 2.57841 2.61605 2.66024 2.69236 2.73623 2.73931 2.76128 2.78444 2.88751
+ 2.96956 3.11794 3.95665 4.00733 4.06429 4.12202 4.16482 4.17181 4.22776 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 56-th k-point (0.50561,-0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20444
+ -0.13591 0.12255 0.15059 0.18814 0.22305 0.28953 0.34350 0.35083 0.40780 0.42179
+ 0.43271 0.45719 0.47201 0.52483 0.54716 0.61684 0.63093 0.65472 0.69536 0.73130
+ 0.78286 0.79020 0.83236 0.86951 0.88381 0.91403 0.92794 0.93420 0.96375 1.00458
+ 1.04472 1.08720 1.11476 1.21147 1.26310 1.31193 1.35798 1.38192 1.43746 1.46952
+ 1.49472 1.50870 1.53262 1.58282 1.60419 1.64032 1.64730 1.66717 1.67554 1.72101
+ 1.74259 1.76687 1.78938 1.83326 1.84176 1.88619 1.89916 1.93560 1.96779 1.97117
+ 1.99716 2.03030 2.08264 2.09617 2.14309 2.17262 2.20399 2.22113 2.28592 2.32276
+ 2.55958 2.57839 2.61606 2.66025 2.69234 2.73623 2.73932 2.76129 2.78442 2.88751
+ 2.96954 3.11798 3.95665 4.00733 4.06429 4.12201 4.16481 4.17180 4.22777 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 57-th k-point (0.50561,0.00000,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08976
+ -2.08973 -2.08967 -2.08967 -2.08764 -2.08763 -2.08760 -2.08758 -2.08665 -2.08657 -1.58881
+ -1.58398 -1.58373 -0.64485 -0.63524 -0.35587 -0.33761 -0.28473 -0.26867 -0.25225 -0.19926
+ -0.13622 0.11673 0.15362 0.16240 0.23593 0.31793 0.33718 0.35285 0.38689 0.44858
+ 0.49087 0.50134 0.50485 0.52436 0.53179 0.58057 0.58288 0.60505 0.61300 0.71276
+ 0.78044 0.78717 0.84086 0.85876 0.87642 0.90286 0.95879 0.96901 0.98008 1.03285
+ 1.03486 1.11191 1.18613 1.21693 1.24609 1.24938 1.36445 1.39348 1.42457 1.43011
+ 1.44731 1.49611 1.51062 1.55847 1.58815 1.60519 1.62463 1.67319 1.70323 1.70923
+ 1.76068 1.76942 1.77758 1.82423 1.84770 1.90053 1.90731 1.95262 1.95404 1.97790
+ 2.00543 2.05111 2.06766 2.08871 2.09133 2.12709 2.16310 2.23073 2.26117 2.31023
+ 2.51805 2.56345 2.62007 2.63971 2.68721 2.71836 2.73246 2.76419 2.77510 2.86929
+ 2.98879 3.16630 3.98682 4.01321 4.05312 4.10963 4.12256 4.15438 4.18446 4.20609
+ 4.21727 4.29472 7.45809 7.48156 25.48807 86.07121
+ == 58-th k-point (0.50561,0.14596,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20444
+ -0.13591 0.12255 0.15059 0.18814 0.22305 0.28953 0.34350 0.35083 0.40780 0.42179
+ 0.43271 0.45719 0.47201 0.52483 0.54716 0.61684 0.63093 0.65472 0.69536 0.73130
+ 0.78286 0.79020 0.83236 0.86951 0.88381 0.91403 0.92794 0.93420 0.96375 1.00458
+ 1.04472 1.08720 1.11476 1.21147 1.26310 1.31193 1.35798 1.38192 1.43746 1.46952
+ 1.49472 1.50870 1.53262 1.58282 1.60419 1.64032 1.64730 1.66717 1.67554 1.72101
+ 1.74259 1.76687 1.78938 1.83326 1.84176 1.88619 1.89916 1.93560 1.96779 1.97117
+ 1.99716 2.03030 2.08264 2.09617 2.14309 2.17262 2.20399 2.22113 2.28592 2.32276
+ 2.55958 2.57839 2.61606 2.66025 2.69234 2.73623 2.73932 2.76129 2.78442 2.88751
+ 2.96954 3.11798 3.95665 4.00733 4.06429 4.12201 4.16481 4.17180 4.22777 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 59-th k-point (0.50561,0.29192,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86825 -7.86824 -5.76817 -5.76817 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08980
+ -2.08977 -2.08964 -2.08963 -2.08764 -2.08762 -2.08761 -2.08759 -2.08665 -2.08657 -1.59121
+ -1.58369 -1.58169 -0.64289 -0.63559 -0.39046 -0.34343 -0.30460 -0.25070 -0.21236 -0.15433
+ -0.14772 0.12508 0.14918 0.20626 0.22810 0.27021 0.34102 0.35152 0.36624 0.39012
+ 0.44698 0.47051 0.49978 0.51408 0.54696 0.67868 0.68038 0.76535 0.77704 0.78637
+ 0.80212 0.82992 0.85118 0.85808 0.87376 0.89961 0.96972 0.97936 0.99888 1.00584
+ 1.03237 1.04089 1.19983 1.23809 1.31400 1.37029 1.40407 1.43974 1.48269 1.48650
+ 1.53675 1.56863 1.57171 1.60590 1.60714 1.60860 1.64770 1.67397 1.73596 1.77552
+ 1.77606 1.79862 1.82609 1.84540 1.84689 1.90391 1.90956 1.96072 1.97232 1.97718
+ 2.04872 2.05119 2.06584 2.10267 2.19839 2.20450 2.25163 2.30408 2.31323 2.57336
+ 2.58063 2.59597 2.68280 2.68713 2.69634 2.76134 2.77148 2.84791 2.90579 2.93373
+ 3.02468 3.92303 3.97451 4.06082 4.17839 4.21089 4.21325 4.24007 4.26594 4.29263
+ 4.31433 7.38931 7.51199 25.37654 86.03318
+ == 60-th k-point (0.50561,0.43787,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20444
+ -0.13591 0.12255 0.15059 0.18814 0.22305 0.28953 0.34350 0.35083 0.40780 0.42179
+ 0.43271 0.45719 0.47201 0.52483 0.54716 0.61684 0.63093 0.65472 0.69536 0.73130
+ 0.78286 0.79020 0.83236 0.86951 0.88381 0.91403 0.92794 0.93420 0.96375 1.00458
+ 1.04472 1.08720 1.11476 1.21147 1.26310 1.31193 1.35798 1.38192 1.43746 1.46952
+ 1.49472 1.50870 1.53262 1.58282 1.60419 1.64032 1.64730 1.66717 1.67554 1.72101
+ 1.74259 1.76687 1.78938 1.83326 1.84176 1.88619 1.89916 1.93560 1.96779 1.97117
+ 1.99716 2.03030 2.08264 2.09617 2.14309 2.17262 2.20399 2.22113 2.28592 2.32276
+ 2.55958 2.57839 2.61606 2.66025 2.69234 2.73623 2.73932 2.76129 2.78442 2.88751
+ 2.96954 3.11798 3.95665 4.00733 4.06429 4.12201 4.16481 4.17180 4.22777 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 61-th k-point (0.50561,0.58383,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16310 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76816 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08976
+ -2.08973 -2.08967 -2.08967 -2.08764 -2.08763 -2.08760 -2.08758 -2.08665 -2.08657 -1.58881
+ -1.58398 -1.58373 -0.64485 -0.63524 -0.35587 -0.33761 -0.28473 -0.26867 -0.25225 -0.19926
+ -0.13622 0.11673 0.15362 0.16240 0.23593 0.31793 0.33718 0.35285 0.38689 0.44858
+ 0.49087 0.50134 0.50485 0.52436 0.53179 0.58057 0.58288 0.60505 0.61300 0.71276
+ 0.78044 0.78717 0.84086 0.85876 0.87642 0.90286 0.95879 0.96901 0.98008 1.03285
+ 1.03486 1.11191 1.18613 1.21693 1.24609 1.24938 1.36445 1.39348 1.42457 1.43011
+ 1.44731 1.49611 1.51062 1.55847 1.58815 1.60519 1.62463 1.67319 1.70323 1.70923
+ 1.76068 1.76942 1.77758 1.82423 1.84770 1.90053 1.90731 1.95262 1.95404 1.97790
+ 2.00543 2.05111 2.06766 2.08871 2.09133 2.12709 2.16310 2.23073 2.26117 2.31023
+ 2.51805 2.56345 2.62007 2.63971 2.68721 2.71836 2.73246 2.76419 2.77510 2.86929
+ 2.98879 3.16630 3.98682 4.01321 4.05312 4.10963 4.12256 4.15438 4.18446 4.20609
+ 4.21727 4.29472 7.45809 7.48156 25.48807 86.07121
+ == 62-th k-point (0.50561,0.72979,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16312 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86824 -7.86824 -5.76817 -5.76816 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08978
+ -2.08975 -2.08966 -2.08965 -2.08764 -2.08763 -2.08759 -2.08759 -2.08665 -2.08657 -1.59020
+ -1.58371 -1.58265 -0.64389 -0.63541 -0.37554 -0.34088 -0.29862 -0.25926 -0.20632 -0.20444
+ -0.13591 0.12255 0.15059 0.18814 0.22305 0.28953 0.34350 0.35083 0.40780 0.42179
+ 0.43271 0.45719 0.47201 0.52483 0.54716 0.61684 0.63093 0.65472 0.69536 0.73130
+ 0.78286 0.79020 0.83236 0.86951 0.88381 0.91403 0.92794 0.93420 0.96375 1.00458
+ 1.04472 1.08720 1.11476 1.21147 1.26310 1.31193 1.35798 1.38192 1.43746 1.46952
+ 1.49472 1.50870 1.53262 1.58282 1.60419 1.64032 1.64730 1.66717 1.67554 1.72101
+ 1.74259 1.76687 1.78938 1.83326 1.84176 1.88619 1.89916 1.93560 1.96779 1.97117
+ 1.99716 2.03030 2.08264 2.09617 2.14309 2.17262 2.20399 2.22113 2.28592 2.32276
+ 2.55958 2.57839 2.61606 2.66025 2.69234 2.73623 2.73932 2.76129 2.78442 2.88751
+ 2.96954 3.11798 3.95665 4.00733 4.06429 4.12201 4.16481 4.17180 4.22777 4.24925
+ 4.25850 4.30705 7.43951 7.49168 25.44272 86.05573
+ == 63-th k-point (0.50561,0.87575,0.00000) occupation: 41==
+ -454.38510 -454.38510 -58.23619 -58.23619 -52.16312 -52.16311 -52.16311 -52.16310 -52.16227 -52.16225
+ -7.86825 -7.86824 -5.76817 -5.76817 -5.76816 -5.76816 -5.76517 -5.76517 -2.59346 -2.08980
+ -2.08977 -2.08964 -2.08963 -2.08764 -2.08762 -2.08761 -2.08759 -2.08665 -2.08657 -1.59121
+ -1.58369 -1.58169 -0.64289 -0.63559 -0.39046 -0.34343 -0.30460 -0.25070 -0.21236 -0.15433
+ -0.14772 0.12508 0.14919 0.20626 0.22810 0.27021 0.34101 0.35152 0.36624 0.39012
+ 0.44698 0.47051 0.49978 0.51408 0.54696 0.67868 0.68038 0.76535 0.77704 0.78637
+ 0.80212 0.82992 0.85118 0.85808 0.87376 0.89961 0.96972 0.97936 0.99888 1.00584
+ 1.03237 1.04089 1.19983 1.23809 1.31400 1.37029 1.40407 1.43974 1.48269 1.48650
+ 1.53675 1.56863 1.57171 1.60590 1.60714 1.60860 1.64770 1.67397 1.73596 1.77552
+ 1.77605 1.79862 1.82609 1.84540 1.84689 1.90391 1.90956 1.96072 1.97232 1.97718
+ 2.04872 2.05119 2.06584 2.10266 2.19840 2.20450 2.25163 2.30408 2.31323 2.57336
+ 2.58063 2.59597 2.68280 2.68713 2.69634 2.76134 2.77148 2.84791 2.90579 2.93373
+ 3.02468 3.92303 3.97451 4.06082 4.17839 4.21089 4.21325 4.24007 4.26594 4.29263
+ 4.31433 7.38931 7.51199 25.37654 86.03318
+ ---------------------------------------------------------------------------
+ VBM is at 46-th k-point with -3.19335 eV
+ CBM is at 46-th k-point with 2.81243 eV
+ Band gap is 6.00577 eV
+
+
+           Ground-State Mulliken Net Atomic Charges
+
+      Atom                 Charge (a.u.)          Spin (a.u.)
+   --------------------------------------------------------
+      1 Se              (-0.132936,-0.000000)    (0.000000,0.000000)
+      2 Mo                (0.265765,0.000000)    (0.000000,0.000000)
+      3 Se              (-0.132829,-0.000000)    (0.000000,0.000000)
+   --------------------------------------------------------
+  Sum of atomic charges =      (-0.000000,0.000000)
+  Sum of spin   charges =       (0.000000,0.000000)
+
+
+
+ Total job time:  1325.25 s.
+ Sun Nov 15 11:00:29 2026
+
+
+        *************************************************************
+        *                                                           *
+        *  Thank you very much for using QCPBC. Have a nice day.    *
+        *                                                           *
+        *************************************************************
+
+[provenance] exe=/n/netscratch/joonholee_lab/Everyone/hieudinh/qcpbc_build_madfix/libpbc/qcpbc/qcpbc.exe md5=0b190cf3a2a9 libpbc_md5=9e815f825b02 head=35ff41e65 dirty=1 threads=32

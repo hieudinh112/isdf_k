@@ -1,0 +1,227 @@
+#INFO: **** input file is /n/netscratch/joonholee_lab/Lab/hieudinh/isdf_k_bench/code_bench_20261104/decks/PySCF/mgo_slab_cc-pvtz_k1.py ****
+#!/usr/bin/env python
+import os
+MAX_MEMORY = 174080
+os.environ["PYSCF_MAX_MEMORY"] = str(MAX_MEMORY)
+PYSCF_TMP = "/n/netscratch/joonholee_lab/Lab/hieudinh/isdf_k_bench/pyscf_tmp"
+os.makedirs(PYSCF_TMP, exist_ok=True)
+os.environ["PYSCF_TMPDIR"] = PYSCF_TMP
+
+import time
+import h5py
+import numpy as np
+from pyscf.pbc import gto, scf
+from pyscf.pbc.df import df as pbc_df
+from pyscf.scf import addons
+from pyscf.pbc.df import rsdf_builder
+
+rsdf_builder._RSGDFBuilder.fft_dd_block = False
+rsdf_builder._RSGDFBuilder.exclude_d_aux = False
+rsdf_builder._RSNucBuilder.fft_dd_block = True
+
+TAG = "mgo_slab_cc-pvtz_k1"
+OUT = "/n/netscratch/joonholee_lab/Lab/hieudinh/isdf_k_bench/code_bench_20261104/out/PySCF"
+KMESH = (1, 1, 1)
+
+BOHR = 0.529177210903
+lattice = np.diag([4.212, 4.212, 17.106]) / BOHR
+frac = [("Mg", 0.0, 0.0, 0.4384426517011574), ("O", 0.5, 0.0, 0.4384426517011574),
+        ("Mg", 0.0, 0.5, 0.5615573482988425), ("O", 0.5, 0.5, 0.5615573482988425),
+        ("Mg", 0.5, 0.0, 0.5615573482988425), ("O", 0.0, 0.0, 0.5615573482988425),
+        ("Mg", 0.5, 0.5, 0.4384426517011574), ("O", 0.0, 0.5, 0.4384426517011574)]
+
+cell = gto.Cell()
+cell.atom = [(el, tuple(np.array([fx, fy, fz]) @ lattice)) for el, fx, fy, fz in frac]
+cell.a = lattice
+cell.unit = "Bohr"
+cell.basis = "cc-pvtz"
+cell.dimension = 3
+cell.precision = 1e-10
+cell.verbose = 4
+cell.max_memory = MAX_MEMORY
+cell.build()
+kpts = cell.make_kpts(KMESH)
+
+mf = scf.KRHF(cell, kpts).density_fit(auxbasis="autoaux")
+mydf = mf.with_df
+t0 = time.perf_counter(); mydf.build(); t_build = time.perf_counter() - t0
+naux = mydf.auxcell.nao_nr()
+print(f"[{TAG}] GDF built: naux={naux} t={t_build:.3f}s", flush=True)
+
+# DF tensor in RAM: read the finished file once with HDF5's in-memory driver; every J and K build then reads from this
+# handle, not from netscratch. Its size goes on top of MAX_MEMORY, so the working budgets do not shrink.
+t0 = time.perf_counter()
+cderi_mem = h5py.File(mydf._cderi, "r", driver="core", backing_store=False)
+t_load = round(time.perf_counter() - t0, 3)
+t_df = round(t_build + t_load, 3)  # one-time cost: the build plus this one read
+cderi_mb = os.path.getsize(mydf._cderi) // 10**6
+MAX_MEMORY += cderi_mb
+cell.max_memory = mydf.max_memory = MAX_MEMORY
+print(f"[{TAG}] DF tensor in memory: {cderi_mb / 1000:.1f} GB, read in {t_load}s", flush=True)
+
+
+class InMemory3c(pbc_df._load3c):
+    def __enter__(self):
+        self.feri = cderi_mem
+        return self.getitem if self.kpti_kptj is None else self.getitem(*self.kpti_kptj)
+
+    def __exit__(self, *exc):
+        pass  # the shared handle stays open
+
+
+pbc_df._load3c = InMemory3c
+
+mf.exxdiv = "ewald"
+mf.conv_tol = 1e-7
+mf.max_cycle = 1
+mf.max_memory = MAX_MEMORY
+mf = addons.remove_linear_dep_(mf)
+cnt = {"n": 0}
+mf.callback = lambda envs: cnt.update(n=cnt["n"] + 1)
+t0 = time.perf_counter(); E = mf.kernel(); t_scf = round(time.perf_counter() - t0, 3)
+
+dm = mf.make_rdm1()
+t0 = time.perf_counter(); mf.get_k(cell, dm, kpts=kpts); t_k = round(time.perf_counter() - t0, 4)
+print(f"[{TAG}] DONE E={float(E):.10f} conv={bool(mf.converged)} n_iter={cnt['n']} t_scf={t_scf}s K/iter={t_k}s",
+      flush=True)
+
+row = dict(system="mgo_slab", basis="cc-pvtz", n=1, nk=len(kpts), nbasis=cell.nao_nr(), naux=naux, omega="",
+           threads=os.environ.get("OMP_NUM_THREADS", ""), t_df_build_s=t_df, t_cderi_load_s=t_load, t_scf_s=t_scf, n_iter=cnt["n"],
+           K_per_iter_s=t_k, E_HF_Ha=f"{float(E):.10f}", converged=bool(mf.converged))
+csv = os.path.join(OUT, TAG + ".csv")
+new = not os.path.exists(csv)
+os.makedirs(OUT, exist_ok=True)
+with open(csv, "a") as f:
+    if new: f.write(",".join(row) + "\n")
+    f.write(",".join(str(v) for v in row.values()) + "\n")
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='holy8a24601.rc.fas.harvard.edu', release='4.18.0-553.155.1.el8_10.x86_64', version='#1 SMP Wed Aug 12 14:13:27 UTC 2026', machine='x86_64')  Threads 32
+Python 3.13.1 | packaged by conda-forge | (main, Dec  5 2024, 21:23:54) [GCC 13.3.0]
+numpy 1.26.4  scipy 1.15.0  h5py 3.12.1
+Date: Wed Nov  4 12:33:46 2026
+PySCF version 2.14.0
+PySCF path  /n/holylabs/LABS/joonholee_lab/Users/hieudinh/pyscf_latest
+GIT ORIG_HEAD 4a63f13322dee5419262d3374c0e7d76701a823c
+GIT HEAD (branch master) 984cf1ab5cf0476a25f2432b4eb477e69506b792
+
+[ENV] PYSCF_MAX_MEMORY 174080
+[ENV] PYSCF_TMPDIR /n/netscratch/joonholee_lab/Lab/hieudinh/isdf_k_bench/pyscf_tmp
+[CONFIG] conf_file None
+[INPUT] verbose = 4
+[INPUT] num. atoms = 8
+[INPUT] num. electrons = 80
+[INPUT] charge = 0
+[INPUT] spin (= nelec alpha-beta = 2S) = 0
+[INPUT] symmetry False subgroup None
+[INPUT] Mole.unit = Bohr
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 Mg     0.000000000000   0.000000000000   7.500000000241 AA    0.000000000000   0.000000000000  14.172945934693 Bohr   0.0
+[INPUT]  2 O      2.106000000068   0.000000000000   7.500000000241 AA    3.979763218462   0.000000000000  14.172945934693 Bohr   0.0
+[INPUT]  3 Mg     0.000000000000   2.106000000068   9.606000000309 AA    0.000000000000   3.979763218462  18.152709153155 Bohr   0.0
+[INPUT]  4 O      2.106000000068   2.106000000068   9.606000000309 AA    3.979763218462   3.979763218462  18.152709153155 Bohr   0.0
+[INPUT]  5 Mg     2.106000000068   0.000000000000   9.606000000309 AA    3.979763218462   0.000000000000  18.152709153155 Bohr   0.0
+[INPUT]  6 O      0.000000000000   0.000000000000   9.606000000309 AA    0.000000000000   0.000000000000  18.152709153155 Bohr   0.0
+[INPUT]  7 Mg     2.106000000068   2.106000000068   7.500000000241 AA    3.979763218462   3.979763218462  14.172945934693 Bohr   0.0
+[INPUT]  8 O      0.000000000000   2.106000000068   7.500000000241 AA    0.000000000000   3.979763218462  14.172945934693 Bohr   0.0
+
+nuclear repulsion = 758.077179812579
+number of shells = 72
+number of NR pGTOs = 416
+number of NR cGTOs = 256
+basis = cc-pvtz
+ecp = {}
+CPU time:         4.78
+lattice vectors  a1 [7.959526437, 0.000000000, 0.000000000]
+                 a2 [0.000000000, 7.959526437, 0.000000000]
+                 a3 [0.000000000, 0.000000000, 32.325655088]
+dimension = 3
+low_dim_ft_type = None
+Cell volume = 2047.96
+rcut = 44.66933298803389 (nimgs = [6 6 2])
+precision = 1e-10
+pseudo = None
+ke_cutoff = 9823582.63527995
+    = [11233 11233 45611] mesh (5755209161579 PWs)
+
+
+******** <class 'pyscf.pbc.df.df.GDF'> ********
+auxbasis = autoaux
+exp_to_discard = None
+_cderi_to_save = /n/netscratch/joonholee_lab/Lab/hieudinh/isdf_k_bench/pyscf_tmp/tmpoqsg_3l9
+len(kpts) = 1
+ETB for O: l = 0, exps = 0.428 * 1.8^n , n = 0..13
+ETB for O: l = 1, exps = 0.428 * 1.8^n , n = 0..10
+ETB for O: l = 2, exps = 0.428 * 1.8^n , n = 0..9
+ETB for O: l = 3, exps = 0.859 * 2.2^n , n = 0..4
+ETB for O: l = 4, exps = 1.29 * 2.2^n , n = 0..2
+ETB for Mg: l = 0, exps = 0.06474 * 1.8^n , n = 0..18
+ETB for Mg: l = 1, exps = 0.06474 * 1.8^n , n = 0..15
+ETB for Mg: l = 2, exps = 0.06474 * 1.8^n , n = 0..14
+ETB for Mg: l = 3, exps = 0.15837 * 2.2^n , n = 0..7
+ETB for Mg: l = 4, exps = 0.252 * 2.2^n , n = 0..3
+Drop 0 primitive fitting functions
+make aux basis, num shells = 420, num cGTOs = 1572
+auxcell.rcut 33.695676511485665
+
+
+******** <class 'pyscf.pbc.df.rsdf_builder._RSGDFBuilder'> ********
+mesh = [11 11 35] (4235 PWs)
+ke_cutoff = 5.459249139827664
+omega = 0.2698898247979634
+exclude_d_aux = False
+exclude_dd_block = False
+j2c_eig_always = False
+has_long_range = True
+[mgo_slab_cc-pvtz_k1] GDF built: naux=1572 t=16.271s
+[mgo_slab_cc-pvtz_k1] DF tensor in memory: 0.4 GB, read in 0.131s
+/n/netscratch/joonholee_lab/Lab/hieudinh/isdf_k_bench/code_bench_20261104/decks/PySCF/mgo_slab_cc-pvtz_k1.py:77: DeprecationWarning: remove_linear_dep_ is deprecated and will be removed in a future release. Linear dependency handling is now built into the SCF procedure by default. Linear dependency removal can be controlled using the following settings:
+  pyscf.scf.hf.remove_overlap_zero_eigenvalue = True
+  pyscf.scf.hf.overlap_zero_eigenvalue_threshold = 1e-6
+
+  mf = addons.remove_linear_dep_(mf)
+
+
+******** <class 'pyscf.pbc.scf.khf.KRHF'> ********
+method = KRHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-07
+SCF conv_tol_grad = None
+SCF max_cycles = 1
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /n/netscratch/joonholee_lab/Lab/hieudinh/isdf_k_bench/pyscf_tmp/tmpk_skd0wr
+max_memory 174493 MB (current use 1344 MB)
+
+
+******** PBC SCF flags ********
+N kpts = 1
+Exchange divergence treatment (exxdiv) = ewald
+    madelung (= occupied orbital energy shift) = -0.04430789532420071
+    Total energy shift due to Ewald probe charge = -1/2 * Nelec*madelung = 1.77231581297
+DF object = <pyscf.pbc.df.df.GDF object at 0x15352f427cb0>
+Set gradient conv threshold to 0.000316228
+
+
+******** <class 'pyscf.pbc.df.rsdf_builder._RSNucBuilder'> ********
+mesh = [17 17 67] (19363 PWs)
+ke_cutoff = 19.94046382194248
+omega = 0.5107359144104792
+exclude_d_aux = False
+exclude_dd_block = True
+j2c_eig_always = False
+has_long_range = True
+init E= -1068.72624481798
+kpt 0: 4 small eigenvectors of overlap matrix removed
+  HOMO = -0.5673829668  LUMO = -0.393153191136  gap/eV = 4.74103
+cycle= 1 E= -1097.7248076574  delta_E=  -29  |g|= 2.35  |ddm|= 35.9
+SCF not converged.
+SCF energy = -1097.7248076574
+[mgo_slab_cc-pvtz_k1] DONE E=-1097.7248076574 conv=False n_iter=1 t_scf=12.28s K/iter=1.0216s
